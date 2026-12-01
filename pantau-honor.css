@@ -185,3 +185,16 @@
 .v2m .salin input.nom{width:110px;min-height:36px;text-align:right;padding:4px 8px}
 .v2m .mf [data-sr]{flex:1 1 auto}
 @media(max-width:600px){.v2m .salin,.v2m .salin tbody{display:block}.v2m .salin thead{display:none}.v2m .salin tr{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line2,#eef0f3)}.v2m .salin td{padding:0;border:0}.v2m .salin td:nth-child(1){grid-row:1/span 4}.v2m .salin td:nth-child(2),.v2m .salin td:nth-child(3),.v2m .salin td:nth-child(6){grid-column:2/4}.v2m .salin td:nth-child(4){grid-column:2}.v2m .salin td:nth-child(5){grid-column:3;align-self:center}.v2m .salin td br{display:none}.v2m .salin td small{display:block}}
+
+/* Honor diteruskan: pilihan jenis di form, pratinjau kalimat, lencana menu Setelah Payroll */
+.v2m .segp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.v2m .segp button{font:inherit;text-align:left;border:1px solid var(--line,#e4e7ec);border-radius:10px;padding:8px 10px;background:var(--sf,#fff);color:inherit;cursor:pointer;min-height:44px}
+.v2m .segp button b{display:block;font-size:14px;font-weight:600}.v2m .segp button small{display:block;color:var(--mu,#5d6679);font-size:12px}
+.v2m .segp button[aria-pressed=true]{border:2px solid var(--navy,#1b2b5e);padding:7px 9px;background:var(--navys,#eef1f9)}
+.v2m .segp button:focus-visible{outline:2px solid var(--navy,#1b2b5e);outline-offset:2px}
+.v2m .lbl{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.v2m .pv{border:1px dashed var(--a,#9a5b00);background:var(--as,#fff8e6);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.45;margin-top:10px}
+.v2m .pv .pvh{font-weight:600;font-size:12px;color:var(--a,#9a5b00);margin-bottom:2px}
+.v2m .tg.p{background:#fbdde9;color:#8a1f4d}
+.hn .htabs .hbd{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--a,#9a5b00);color:#fff;font-size:11px;font-weight:600;text-align:center;vertical-align:1px}
+.hn .htabs .hbd.ok{background:var(--g,#137a46)}

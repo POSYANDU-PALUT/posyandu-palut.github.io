@@ -2089,6 +2089,15 @@ function hPot(d, w) {
   if (!r || r.bayar === false) throw new Error('Kader tidak ada di daftar penerima');
   var o = { id: sub === 'ubah' ? String(d.pid || '') :   /* d.id = nomor permintaan */ ('p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4)), k: r.k, nama: r.nama, jenis: hTeks(p.jenis, 60), ket: hTeks(p.ket, 300),
     nom: hInt(p.nom, -1), tujuan: p.tujuan === 'tunai' ? 'tunai' : 'transfer', ke: { nama: hTeks(p.ke && p.ke.nama, 80), bank: hTeks(p.ke && p.ke.bank, 40), no: String((p.ke && p.ke.no) || '').replace(/[\s.\-]/g, '') }, t: Date.now() };
+  /* Honor diteruskan: honor singgah di rekening perantara (ke) lalu diteruskan ke penerima akhir (akhir). */
+  if (p.tipe === 'teruskan') {
+    o.tipe = 'teruskan';
+    o.akhir = { nama: hTeks(p.akhir && p.akhir.nama, 80), bank: hTeks(p.akhir && p.akhir.bank, 40), no: String((p.akhir && p.akhir.no) || '').replace(/[\s.\-]/g, '').slice(0, 30), peng: !!(p.akhir && p.akhir.peng) };
+    if (!o.akhir.nama) throw new Error('Isi nama penerima akhir');
+    if (o.akhir.no && !/^\d{6,20}$/.test(o.akhir.no)) throw new Error('Nomor rekening penerima akhir harus 6–20 angka');
+    if (!o.ket) o.ket = o.jenis;
+    if (o.tujuan !== 'transfer') throw new Error('Honor diteruskan harus lewat rekening perantara');
+  } else o.tipe = 'potong';
   if (!o.jenis) throw new Error('Isi jenis potongan');
   if (!o.ket) throw new Error('Keterangan potongan wajib diisi');
   if (!(o.nom > 0)) throw new Error('Nominal potongan harus lebih dari 0');
@@ -2101,6 +2110,7 @@ function hPot(d, w) {
     var idx = -1; per.potongan.forEach(function (x, i) { if (x.id === o.id) idx = i; });
     if (idx < 0) throw new Error('Potongan tidak ditemukan');
     var l2 = per.potongan[idx];
+    if (l2.fw) o.fw = l2.fw;
     per.potongan[idx] = o;
     hCatat(w, per.id, 'Ubah potongan ' + r.nama + ' (' + o.jenis + ': ' + o.ket + ')', 'Rp' + l2.nom + ' → ' + l2.ke.nama, 'Rp' + o.nom + ' → ' + o.ke.nama);
   } else if (sub === 'tambah') {
@@ -2115,11 +2125,44 @@ function hPot(d, w) {
   return per;
 }
 
+/* ---------- penerusan honor setelah payroll ---------- */
+/* Boleh setelah daftar transfer diserahkan ke bendahara, juga saat periode sudah selesai (penerusan bisa terjadi belakangan). */
+function hPotFw(d, w) {
+  var per = hBacaPer(d.per), st = per.st || {};
+  if (!st.serah && !st.selesai) throw new Error('Penerusan dicatat setelah daftar transfer diserahkan ke bendahara');
+  var q = (per.potongan || []).filter(function (x) { return x.id === d.pid; })[0];
+  if (!q) throw new Error('Baris tidak ditemukan');
+  if (q.tipe === 'potong') throw new Error('Baris ini potongan, bukan honor diteruskan');
+  if (d.batal) {
+    if (q.fw && q.fw.bukti) { try { DriveApp.getFileById(q.fw.bukti).setTrashed(true); } catch (x) {} }
+    delete q.fw;
+    hCatat(w, per.id, 'Batalkan tanda diteruskan ' + q.nama, '', '');
+    hSimpanPer(per); return per;
+  }
+  var tgl = String(d.tgl || ''), nom = hInt(d.nom, -1);
+  if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(tgl)) throw new Error('Tanggal diteruskan tidak valid');
+  if (!(nom > 0)) throw new Error('Nominal diteruskan harus lebih dari 0');
+  var fw = { tgl: tgl, nom: nom, ket: hTeks(d.ket, 200), oleh: w.u, t: Date.now(), bukti: q.fw && q.fw.bukti ? q.fw.bukti : '' };
+  if (d.bukti) {
+    var mime = String(d.mime || '');
+    if (!/^(image\/jpeg|image\/png|application\/pdf)$/.test(mime)) throw new Error('Bukti harus foto (JPG/PNG) atau PDF');
+    var bytes = Utilities.base64Decode(String(d.bukti));
+    if (!bytes.length || bytes.length > 3 * 1024 * 1024) throw new Error('Ukuran bukti maksimal 3 MB');
+    if (fw.bukti) { try { DriveApp.getFileById(fw.bukti).setTrashed(true); } catch (x) {} }
+    var ext = mime === 'application/pdf' ? '.pdf' : mime === 'image/png' ? '.png' : '.jpg';
+    var f = anak(anak(induk(), 'Bukti Penerusan Honor'), per.id).createFile(Utilities.newBlob(bytes, mime, 'Bukti ' + q.nama + ' ' + tgl + ext));
+    fw.bukti = f.getId(); fw.mime = mime;
+  } else if (q.fw && q.fw.mime) fw.mime = q.fw.mime;
+  q.fw = fw;
+  hCatat(w, per.id, 'Honor ' + q.nama + ' diteruskan ke ' + ((q.akhir && q.akhir.nama) || '') + ' tanggal ' + tgl + (fw.bukti ? ' (ada bukti)' : ''), '', 'Rp' + nom);
+  hSimpanPer(per); return per;
+}
+
 /* ---------- pintu masuk ---------- */
 function honorGet(p) {
   var w = hUtama(p.u, p.p), op = String(p.op || 'muat');
   if (op === 'muat') {
-    var cfg = hCfg(), out = { ok: true, cfg: cfg, daftar: hIndeks(), rek: hRekDb(), tujuan: hBaca('honor-tujuan.json', []) || [], sk: bacaPengaturan(PANTAU_USER, true).sk || {} };
+    var cfg = hCfg(), out = { ok: true, hv: 2, cfg: cfg, daftar: hIndeks(), rek: hRekDb(), tujuan: hBaca('honor-tujuan.json', []) || [], sk: bacaPengaturan(PANTAU_USER, true).sk || {} };
     try { out.calon = hCalon(cfg); } catch (x) { out.calon = []; out.calonPesan = String(x.message || x); }
     if (p.per) { try { out.per = hBacaPer(p.per); } catch (x) { out.per = null; } }
     else if (out.daftar.length) { try { out.per = hBacaPer(out.daftar[0].id); } catch (x) { out.per = null; } }
@@ -2137,7 +2180,7 @@ function honorGet(p) {
       pers.push({
         id: per.id, label: per.label, bulan: per.bulan, nominal: per.nominal, kunci: !!s1.selesai, danaTgl: s1.danaTgl || '', danaJml: s1.danaJml || 0, serahTgl: s1.serahTgl || '',
         penerima: per.penerima.map(function (r) { var rk = r.rek || rdb[r.k] || {}; return { k: r.k, nama: r.nama, pos: r.pos, kel: r.kel, jenis: r.jenis, nominal: r.nominal, bulan: r.bulan, bayar: r.bayar !== false, alasan: r.alasan || '', no: rk.no || '', nik: rk.nik || '' }; }),
-        potongan: (per.potongan || []).map(function (q) { return { k: q.k, nom: q.nom, jenis: q.jenis || '', ket: q.ket || '', tujuan: q.tujuan || '', ke: q.ke && q.ke.nama ? q.ke.nama : '' }; })
+        potongan: (per.potongan || []).map(function (q) { return { k: q.k, nom: q.nom, jenis: q.jenis || '', ket: q.ket || '', tujuan: q.tujuan || '', tipe: q.tipe || '', ke: q.ke && q.ke.nama ? q.ke.nama : '' }; })
       });
     });
     pers.sort(function (m, n) { return m.id < n.id ? -1 : 1; });
@@ -2147,6 +2190,12 @@ function honorGet(p) {
     var l = (hBaca('honor-riwayat.json', []) || []).concat(hBaca('honor-riwayat-arsip.json', []) || []);
     if (p.per) l = l.filter(function (x) { return x.per === p.per || !x.per; });
     return { ok: true, riwayat: l.slice(0, 1000).map(function (x) { return { w: hWaktu(x.t), u: x.u, per: x.per, a: x.a, l: x.l, b: x.b }; }) };
+  }
+  if (op === 'bukti') {
+    var pb = hBacaPer(p.per), qb = (pb.potongan || []).filter(function (x) { return x.id === p.pid; })[0];
+    if (!qb || !qb.fw || !qb.fw.bukti) return { ok: false, pesan: 'Bukti tidak ditemukan' };
+    var fb = DriveApp.getFileById(qb.fw.bukti);
+    return { ok: true, mime: qb.fw.mime || fb.getMimeType(), b64: Utilities.base64Encode(fb.getBlob().getBytes()) };
   }
   if (op === 'sk') {
     var s = (bacaPengaturan(PANTAU_USER, true).sk || {})[String(p.jenis || '')];
@@ -2171,6 +2220,7 @@ function honorPost(d) {
   else if (op === 'rekimpor') { var db2 = hRekImpor(d, w); r.n = Object.keys(db2).length; }
   else if (op === 'ambilrek') r.per = hAmbilRek(d, w);
   else if (op === 'pot') r.per = hPot(d, w);
+  else if (op === 'potfw') r.per = hPotFw(d, w);
   else throw new Error('Perintah honor tidak dikenal');
   r.daftar = hIndeks();
   return simpanHasil(r, 'a');
