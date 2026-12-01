@@ -168,3 +168,20 @@
 .v2m.arsip .aro{padding:18px 4px;color:var(--mu);text-align:center}
 .v2m.arsip .arst{margin:12px 0 4px}
 @media (max-width:640px){.v2m.arsip .ari{flex-direction:column;align-items:stretch}.v2m.arsip .ara{justify-content:flex-start}}
+
+/* Potongan: kotak cari kader dan salin dari periode sebelumnya */
+.v2m .kcr{position:relative}.v2m .kcr .i{position:absolute;left:12px;top:13px;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--mu,#5d6679);pointer-events:none}.v2m .kcr .in{padding-left:38px}
+.v2m .klst{list-style:none;margin:6px 0 0;padding:4px;border:1px solid var(--line,#e4e7ec);border-radius:10px;max-height:240px;overflow-y:auto;background:var(--sf,#fff)}
+.v2m .klst li[role=option]{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer}
+.v2m .klst li[aria-selected=true]{background:var(--navys,#eef1f9)}
+.v2m .klst .t{flex:1}.v2m .klst b{display:block;font-weight:600;font-size:14px}.v2m .klst small{color:var(--mu,#5d6679);font-size:12.5px}
+.v2m .klst mark{background:var(--as,#fff3d6);color:inherit;border-radius:3px;padding:0 1px}.v2m .klst .kos{padding:12px;color:var(--mu,#5d6679)}
+.v2m .tg{font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.v2m .tg.a{background:var(--as,#fff3d6);color:var(--a,#9a5b00)}.v2m .tg.g{background:var(--gs,#e6f4ec);color:var(--g,#137a46)}.v2m .tg.r{background:var(--rs,#fdecea);color:var(--r,#b4322a)}.v2m .tg.n{background:var(--ns,#eef0f3);color:var(--mu,#5d6679)}
+.v2m .kpl,.v2m .ssr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line,#e4e7ec);border-radius:10px;padding:8px 10px;margin-bottom:14px;font-size:13.5px}
+.v2m .kpl{border-color:var(--navy2,#2a3f80);background:var(--navys,#eef1f9)}
+.v2m .kpl .t,.v2m .ssr .t{flex:1 1 220px}.v2m .kpl b{display:block;font-weight:600}.v2m .kpl small{color:var(--mu,#5d6679);font-size:12.5px}
+.v2m .salin td{vertical-align:middle}.v2m .salin tr.mati td{color:var(--mu,#5d6679)}
+.v2m .salin input.nom{width:110px;min-height:36px;text-align:right;padding:4px 8px}
+.v2m .mf [data-sr]{flex:1 1 auto}
+@media(max-width:600px){.v2m .salin,.v2m .salin tbody{display:block}.v2m .salin thead{display:none}.v2m .salin tr{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line2,#eef0f3)}.v2m .salin td{padding:0;border:0}.v2m .salin td:nth-child(1){grid-row:1/span 4}.v2m .salin td:nth-child(2),.v2m .salin td:nth-child(3),.v2m .salin td:nth-child(6){grid-column:2/4}.v2m .salin td:nth-child(4){grid-column:2}.v2m .salin td:nth-child(5){grid-column:3;align-self:center}.v2m .salin td br{display:none}.v2m .salin td small{display:block}}

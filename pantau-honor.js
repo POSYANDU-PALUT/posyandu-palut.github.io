@@ -14,7 +14,8 @@ var IK = {
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
   cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>', edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', sync: '<path d="M21 12a9 9 0 0 1-15.5 6.3M3 12A9 9 0 0 1 18.5 5.7M19 2v4h-4M5 22v-4h4"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', sync: '<path d="M21 12a9 9 0 0 1-15.5 6.3M3 12A9 9 0 0 1 18.5 5.7M19 2v4h-4M5 22v-4h4"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'
 };
 function ic(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (IK[n] || '') + '</svg>'; }
 function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -444,7 +445,7 @@ function vPotongan() {
   P.forEach(function (p) { kd[p.k] = 1; });
   h += '<div class="kp4"><div class="kp"><span>Kader dengan potongan</span><b>' + Object.keys(kd).length + '</b><small>' + (t.n - Object.keys(kd).length) + ' kader tanpa potongan</small></div><div class="kp"><span>Total potongan</span><b>' + rp(t.pot) + '</b><small>' + P.length + ' potongan</small></div><div class="kp"><span>Honor bersih ke kader</span><b>' + rp(t.bruto - t.pot) + '</b><small>' + ang(t.bruto) + ' − ' + ang(t.pot) + '</small></div><div class="kp"><span>Dana masuk</span><b>' + rp(s.danaJml) + '</b><small>' + e(s.danaTgl || '') + '</small></div></div>';
   var bisa = !kunci() && !s.pot && !s.serah;
-  h += '<section class="cd tblc"><div class="hd"><h2>Daftar potongan</h2><div class="sp"></div>' + (bisa ? '<button class="bt pri sm" type="button" data-hx="potbaru">' + ic('plus') + ' Tambah potongan</button>' : '') + '</div>' +
+  h += '<section class="cd tblc"><div class="hd"><h2>Daftar potongan</h2><div class="sp"></div>' + (bisa && laluAda() ? '<button class="bt out sm" type="button" data-hx="potsalin">' + ic('copy') + ' Salin dari ' + e(laluLabel()) + '</button>' : '') + (bisa ? '<button class="bt pri sm" type="button" data-hx="potbaru">' + ic('plus') + ' Tambah potongan</button>' : '') + '</div>' +
     (P.length ? '<div class="tw"><table class="tbl"><thead><tr><th>Kader</th><th>Jenis</th><th>Keterangan</th><th>Tujuan</th><th class="n">Nominal</th><th class="n">Honor bersih</th><th></th></tr></thead><tbody>' + P.map(function (p) {
       var r = H.per.penerima.filter(function (x) { return x.k === p.k; })[0] || {};
       return '<tr><td><b>' + e(p.nama) + '</b><br><small class="mu">' + e((r.pos || '') + ' · ' + (r.jenis || '')) + '</small></td><td>' + e(p.jenis) + '</td><td>' + e(p.ket) + '</td><td>' + (p.tujuan === 'tunai' ? 'Tunai ke ' + e(p.ke.nama) : 'Transfer ke ' + e(p.ke.nama) + '<br><small class="mu">' + e(p.ke.bank) + ' · ' + e(p.ke.no) + '</small>') + '</td><td class="n">' + rp(p.nom) + '</td><td class="n">' + rp(bruto(r) - potSum(p.k)) + '</td><td class="ac">' + (bisa ? '<button class="ib s" type="button" data-hpot="' + e(p.id) + '" aria-label="Ubah potongan">' + ic('edit') + '</button>' : '') + '</td></tr>';
@@ -616,7 +617,7 @@ function mDana() {
 function mPot(id) {
   var P = H.per.potongan || [], p = id ? P.filter(function (x) { return x.id === id; })[0] : null, tj = H.d.tujuan || [];
   var opt = bayar().map(function (r) { return '<option value="' + e(r.k) + '"' + (p && p.k === r.k ? ' selected' : '') + '>' + e(r.nama + ', ' + r.pos + ' (' + r.jenis + ', ' + r.kel + ')') + '</option>'; }).join('');
-  var w = modal(p ? 'Ubah potongan' : 'Tambah potongan', '<div class="fl"><label for="mpK">Kader</label><select class="in" id="mpK">' + (p ? '' : '<option value="">Pilih kader…</option>') + opt + '</select></div>' +
+  var w = modal(p ? 'Ubah potongan' : 'Tambah potongan', (p ? '<div class="fl"><label for="mpK">Kader</label><select class="in" id="mpK">' + opt + '</select></div>' : '<div class="fl"><label for="cK">Kader</label><input type="hidden" id="mpK" value=""><div data-kotak></div></div><div data-saran></div>') +
     '<div class="g2f"><div class="fl"><label for="mpJ">Jenis potongan</label><input class="in" id="mpJ" value="' + e(p ? p.jenis : '') + '" placeholder="Ketik bebas"></div><div class="fl"><label for="mpN">Nominal</label><input class="in" id="mpN" inputmode="numeric" value="' + (p ? ang(p.nom).replace(/,/g, '.') : '') + '"></div></div>' +
     '<div class="fl"><label for="mpKet">Keterangan (wajib)</label><input class="in" id="mpKet" value="' + e(p ? p.ket : '') + '" placeholder="Siapa yang meminta, untuk apa"></div>' +
     '<div class="fl"><label>Tujuan</label><label class="ck"><input type="radio" name="mpT" value="transfer"' + (!p || p.tujuan !== 'tunai' ? ' checked' : '') + '>Diteruskan lewat transfer</label><label class="ck"><input type="radio" name="mpT" value="tunai"' + (p && p.tujuan === 'tunai' ? ' checked' : '') + '>Diserahkan tunai</label></div>' +
@@ -636,12 +637,123 @@ function mPot(id) {
     var lain = potOf(k).filter(function (x) { return !p || x.id !== p.id; }), b = bruto(r), sisa = b - lain.reduce(function (s, x) { return s + x.nom; }, 0) - n;
     w.querySelector('[data-cp]').innerHTML = '<div><span>Honor bruto</span><b>' + rp(b) + '</b></div>' + lain.map(function (x) { return '<div class="mu"><span>' + e(x.jenis) + '</span><span>− ' + rp(x.nom) + '</span></div>'; }).join('') + '<div class="mu"><span>' + (p ? 'Potongan ini' : 'Potongan baru') + '</span><span>− ' + rp(n) + '</span></div><div style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><span>Honor bersih</span><b style="color:' + (sisa < 0 ? 'var(--r)' : 'var(--g)') + '">' + rp(sisa) + (sisa < 0 ? ' (melebihi honor)' : '') + '</b></div>';
   }
+  if (!p) kotakKader(w, hitung);
   w.addEventListener('input', hitung); w.addEventListener('change', function (ev) {
     if (ev.target.id === 'mpTj' && ev.target.value !== '') { var x = tj[+ev.target.value]; w.querySelector('#mpKe').value = x.nama; w.querySelector('#mpB').value = x.bank; w.querySelector('#mpNo').value = x.no; }
     hitung();
   });
   var hp = w.querySelector('[data-hapuspot]'); if (hp) hp.onclick = async function (ev) { ev.preventDefault(); if (!(await tanya('Hapus potongan ' + p.jenis + ' ' + rp(p.nom) + ' dari ' + p.nama + '?'))) return; PX.tutupModal(); kirim({ op: 'pot', sub: 'hapus', pid: p.id }, 'Potongan dihapus.').catch(gagal); };
   hitung();
+}
+/* ---------- potongan: cari kader dan salin dari periode sebelumnya ---------- */
+function laluId() {
+  var id = H.per && H.per.id, l = ((H.d && H.d.daftar) || []).map(function (x) { return x.id; }).filter(function (x) { return x < id; }).sort();
+  return l.length ? l[l.length - 1] : '';
+}
+function laluAda() { return !!laluId(); }
+function laluLabel() { var id = laluId(), x = ((H.d && H.d.daftar) || []).filter(function (y) { return y.id === id; })[0]; return x ? x.label : id; }
+function muatLalu() {
+  var id = laluId(); if (!id) return Promise.resolve([]);
+  if (H.lalu && H.lalu.id === id) return Promise.resolve(H.lalu.pot);
+  return ambil('muat', { per: id }).then(function (r) { var pot = (r.per && r.per.potongan) || []; H.lalu = { id: id, pot: pot, label: laluLabel() }; return pot; });
+}
+function samaPot(a, b) { return a.k === b.k && String(a.jenis).toLowerCase() === String(b.jenis).toLowerCase(); }
+function kotakKader(w, hitung) {
+  var box = w.querySelector('[data-kotak]'), hid = w.querySelector('#mpK'), sar = w.querySelector('[data-saran]'), aktif = 0, hasil = [], pilih = '', lalu = null;
+  var list = bayar();
+  function sorot(t, kata) {
+    var h = e(t); kata.forEach(function (k) { if (!k) return; var i = h.toLowerCase().indexOf(k); if (i >= 0) h = h.slice(0, i) + '<mark>' + h.slice(i, i + k.length) + '</mark>' + h.slice(i + k.length); }); return h;
+  }
+  function tampilPilih() {
+    if (!pilih) {
+      box.innerHTML = '<div class="kcr"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + IK.search + '</svg><input class="in" id="cK" role="combobox" aria-expanded="true" aria-controls="lstK" aria-autocomplete="list" autocomplete="off" placeholder="Ketik nama, posyandu, atau kelurahan"></div><ul class="klst" id="lstK" role="listbox" aria-label="Hasil pencarian kader"></ul><p class="hint" data-hk></p>';
+      var inp = box.querySelector('#cK');
+      inp.addEventListener('input', function () { aktif = 0; daftar(); });
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowDown') { ev.preventDefault(); aktif = Math.min(aktif + 1, hasil.length - 1); daftar(true); }
+        else if (ev.key === 'ArrowUp') { ev.preventDefault(); aktif = Math.max(aktif - 1, 0); daftar(true); }
+        else if (ev.key === 'Enter') { ev.preventDefault(); if (hasil[aktif]) ambilK(hasil[aktif].k); }
+      });
+      box.querySelector('#lstK').addEventListener('mousedown', function (ev) { var o = ev.target.closest('[data-k]'); if (o) { ev.preventDefault(); ambilK(o.dataset.k); } });
+      daftar(); return;
+    }
+    var r = list.filter(function (x) { return x.k === pilih; })[0], n = potOf(pilih).length;
+    box.innerHTML = '<div class="kpl"><div class="t"><b>' + e(r.nama) + '</b><small>' + e(r.pos + ' · ' + r.jenis + ' · ' + r.kel) + (n ? ' · sudah ada ' + n + ' potongan' : '') + '</small></div><button class="bt out sm" type="button" data-ganti>Ganti</button></div>';
+    box.querySelector('[data-ganti]').onclick = function () { pilih = ''; hid.value = ''; tampilPilih(); tampilSaran(); hitung(); box.querySelector('#cK').focus(); };
+  }
+  function daftar(geser) {
+    var q = box.querySelector('#cK').value.toLowerCase().trim(), kata = q.split(/\s+/).filter(Boolean);
+    hasil = list.filter(function (r) { var t = (r.nama + ' ' + r.pos + ' ' + r.jenis + ' ' + r.kel).toLowerCase(); return kata.every(function (k) { return t.indexOf(k) >= 0; }); });
+    if (aktif >= hasil.length) aktif = 0;
+    var L = box.querySelector('#lstK');
+    L.innerHTML = hasil.length ? hasil.map(function (r, i) {
+      var n = potOf(r.k).length, l = lalu && lalu.some(function (x) { return x.k === r.k; });
+      return '<li role="option" id="op' + i + '" data-k="' + e(r.k) + '" aria-selected="' + (i === aktif) + '"><div class="t"><b>' + sorot(r.nama, kata) + '</b><small>' + sorot(r.pos + ' · ' + r.jenis + ' · ' + r.kel, kata) + '</small></div>' + (n ? '<span class="tg n">sudah ada ' + n + '</span>' : l ? '<span class="tg a">bulan lalu ada</span>' : '') + '</li>';
+    }).join('') : '<li class="kos">Tidak ada kader dengan kata itu</li>';
+    box.querySelector('#cK').setAttribute('aria-activedescendant', hasil.length ? 'op' + aktif : '');
+    box.querySelector('[data-hk]').textContent = q ? hasil.length + ' kader cocok' : 'Menampilkan semua ' + list.length + ' kader periode ini';
+    if (geser) { var o = box.querySelector('#op' + aktif); if (o && o.scrollIntoView) o.scrollIntoView({ block: 'nearest' }); }
+  }
+  function ambilK(k) { pilih = k; hid.value = k; tampilPilih(); tampilSaran(); hitung(); var j = w.querySelector('#mpJ'); if (j) j.focus(); }
+  function isi(q) {
+    w.querySelector('#mpJ').value = q.jenis; w.querySelector('#mpN').value = ang(q.nom).replace(/,/g, '.'); w.querySelector('#mpKet').value = q.ket;
+    var rd = w.querySelector('input[name=mpT][value=' + (q.tujuan === 'tunai' ? 'tunai' : 'transfer') + ']'); if (rd) rd.checked = true;
+    w.querySelector('#mpKe').value = (q.ke && q.ke.nama) || ''; w.querySelector('#mpB').value = (q.ke && q.ke.bank) || ''; w.querySelector('#mpNo').value = (q.ke && q.ke.no) || ''; hitung();
+  }
+  function tampilSaran() {
+    var l = pilih && lalu ? lalu.filter(function (q) { return q.k === pilih && !potOf(pilih).some(function (y) { return samaPot(q, y); }); }) : [];
+    sar.innerHTML = l.map(function (q, i) { return '<div class="ssr"><div class="t">Bulan lalu: <b>' + e(q.jenis) + ' ' + rp(q.nom) + '</b> ' + (q.tujuan === 'tunai' ? 'tunai ke ' : 'ke ') + e((q.ke && q.ke.nama) || '') + '</div><button class="bt out sm" type="button" data-pakai="' + i + '">Pakai data ini</button></div>'; }).join('');
+    Array.prototype.forEach.call(sar.querySelectorAll('[data-pakai]'), function (b) { b.onclick = function () { isi(l[+b.dataset.pakai]); var x = b.closest('.ssr'); if (x) x.remove(); var n = w.querySelector('#mpN'); if (n) n.focus(); }; });
+  }
+  tampilPilih();
+  muatLalu().then(function (pot) { lalu = pot; if (box.querySelector('#cK')) daftar(); tampilSaran(); }).catch(function () {});
+  setTimeout(function () { var i = box.querySelector('#cK'); if (i) i.focus(); }, 40);
+}
+function mSalinPot() {
+  var judul = laluLabel(), w = modal('Salin potongan dari Honor ' + judul, '<p class="mu sm" style="margin-top:0" data-sm>Memuat potongan periode sebelumnya…</p><div data-sb></div>', 'Salin', function () { return false; });
+  var ok = w.querySelector('[data-mx=ok]'), st0 = w.querySelector('[data-mst]'), sb = w.querySelector('[data-sb]'), rows = [];
+  ok.disabled = true; ok.textContent = 'Salin';
+  function lebih(x) { return x.r && potSum(x.p.k) + rows.filter(function (y) { return y.cek && y.p.k === x.p.k; }).reduce(function (s, y) { return s + y.nom; }, 0) > bruto(x.r); }
+  function keadaan(x) { if (!x.r) return '<span class="tg n">Kader tidak ada di periode ini</span>'; if (x.ada && !x.cek) return '<span class="tg n">Sudah ada di periode ini</span>'; if (!x.cek) return '<span class="tg n">Tidak disalin</span>'; return lebih(x) ? '<span class="tg r">Melebihi honor</span>' : '<span class="tg g">Siap disalin</span>'; }
+  function ring() {
+    var sel = rows.filter(function (x) { return x.cek; }), tot = sel.reduce(function (s, x) { return s + x.nom; }, 0), bad = sel.some(lebih) || sel.some(function (x) { return !(x.nom > 0); });
+    w.querySelector('[data-sr]').innerHTML = '<b>' + sel.length + '</b> dipilih · total <b>' + rp(tot) + '</b>';
+    ok.textContent = sel.length ? 'Salin ' + sel.length + ' potongan' : 'Pilih potongan dulu'; ok.disabled = !sel.length || bad;
+    var sa = w.querySelector('[data-sall]'); if (sa) sa.checked = rows.filter(function (x) { return x.r && !x.ada; }).every(function (x) { return x.cek; });
+    Array.prototype.forEach.call(w.querySelectorAll('[data-sk]'), function (td, i) { td.innerHTML = keadaan(rows[i]); });
+  }
+  function gambarSalin() {
+    sb.innerHTML = '<label class="ck"><input type="checkbox" data-sall checked>Pilih semua yang bisa disalin</label><div class="tw" style="overflow-x:auto"><table class="tbl salin"><thead><tr><th>Salin</th><th>Kader</th><th>Jenis dan keterangan</th><th>Tujuan</th><th class="n">Nominal</th><th>Keadaan</th></tr></thead><tbody>' + rows.map(function (x, i) {
+      var nm = x.r ? x.r.nama : x.p.nama;
+      return '<tr' + (!x.r ? ' class="mati"' : '') + '><td><input type="checkbox" data-si="' + i + '" aria-label="Salin potongan ' + e(nm) + '"' + (x.cek ? ' checked' : '') + (!x.r ? ' disabled' : '') + '></td><td><b>' + e(nm) + '</b>' + (x.r ? '<br><small class="mu">' + e(x.r.pos) + '</small>' : '') + '</td><td>' + e(x.p.jenis) + '<br><small class="mu">' + e(x.p.ket) + '</small></td><td>' + (x.p.tujuan === 'tunai' ? 'Tunai' : 'Transfer') + '<br><small class="mu">' + e((x.p.ke && x.p.ke.nama) || '') + '</small></td><td class="n">' + (x.r ? '<input class="in nom" data-sn="' + i + '" inputmode="numeric" aria-label="Nominal untuk ' + e(nm) + '" value="' + e(ang(x.nom).replace(/,/g, '.')) + '">' : rp(x.nom)) + '</td><td data-sk></td></tr>';
+    }).join('') + '</tbody></table></div><p class="hint">Nominal bisa diubah di sini. Keterangan seperti cicilan ke berapa perlu diperbaiki sesudah disalin lewat tombol ubah.</p>';
+    sb.addEventListener('change', function (ev) { var i = ev.target.dataset.si; if (i != null) { rows[+i].cek = ev.target.checked; ring(); } else if (ev.target.hasAttribute('data-sall')) { rows.forEach(function (x) { if (x.r && !x.ada) x.cek = ev.target.checked; }); Array.prototype.forEach.call(sb.querySelectorAll('[data-si]'), function (c, j) { c.checked = rows[j].cek; }); ring(); } });
+    sb.addEventListener('input', function (ev) { var i = ev.target.dataset.sn; if (i != null) { rows[+i].nom = angkaDari(ev.target.value) || 0; ring(); } });
+    ring();
+  }
+  w.querySelector('.mf').insertAdjacentHTML('afterbegin', '<span class="mu sm" data-sr></span>');
+  muatLalu().then(function (pot) {
+    var P = H.per.potongan || [], byK = {}; bayar().forEach(function (r) { byK[r.k] = r; });
+    rows = pot.map(function (q) { var r = byK[q.k] || null, ada = !!r && P.some(function (y) { return samaPot(q, y); }); return { p: q, r: r, ada: ada, cek: !!r && !ada, nom: q.nom }; });
+    var sm = w.querySelector('[data-sm]');
+    if (!rows.length) { sm.textContent = 'Periode sebelumnya tidak punya potongan.'; return; }
+    sm.textContent = 'Centang potongan yang ingin dipakai lagi bulan ini.'; gambarSalin();
+  }).catch(function (er) { w.querySelector('[data-sm]').textContent = 'Gagal memuat: ' + (er.message || er); });
+  ok.onclick = async function () {
+    var sel = rows.filter(function (x) { return x.cek && x.nom > 0; }); if (!sel.length) return;
+    ok.disabled = true; Array.prototype.forEach.call(w.querySelectorAll('input,[data-mx=batal]'), function (x) { x.disabled = true; });
+    st0.className = 'st'; var n = 0;
+    try {
+      for (var i = 0; i < sel.length; i++) {
+        var x = sel[i]; st0.textContent = 'Menyimpan ' + (i + 1) + ' dari ' + sel.length + '…';
+        await kirim({ op: 'pot', sub: 'tambah', pid: '', pt: { k: x.p.k, jenis: x.p.jenis, ket: x.p.ket, nom: x.nom, tujuan: x.p.tujuan, ke: { nama: (x.p.ke && x.p.ke.nama) || '', bank: (x.p.ke && x.p.ke.bank) || '', no: (x.p.ke && x.p.ke.no) || '' } } }); n++;
+      }
+      PX.tutupModal(); toast(n + ' potongan disalin. Periksa lagi keterangan yang berubah bulan ini.');
+    } catch (er) {
+      st0.className = 'st bad'; st0.textContent = (n ? n + ' potongan sudah tersalin. ' : '') + (er.message || er) + (n ? ' Tutup lalu buka lagi untuk menyalin sisanya.' : '');
+      Array.prototype.forEach.call(w.querySelectorAll('[data-mx=batal]'), function (x) { x.disabled = false; });
+    }
+  };
 }
 function mRek(k) {
   var r = daftarRek().filter(function (x) { return x.k === k; })[0]; if (!r) return;
@@ -1475,6 +1587,7 @@ function pasang(ct) {
         case 'setor': return mTgl('Tandai berkas sudah disetor ke DPPKAD?', '<p>Berkas pengajuan Honor ' + e(H.per.label) + ' (' + rp(total().bruto) + ') sudah Anda setor ke DPPKAD.</p>', 'Ya, sudah disetor', { op: 'langkah', l: 'setor' }, 'Dicatat sudah disetor.');
         case 'dana': return mDana();
         case 'potbaru': return mPot(null);
+        case 'potsalin': return mSalinPot();
         case 'potok': if ((await tanya((H.per.potongan || []).length ? 'Tandai potongan selesai dicatat? Daftar transfer memakai potongan ini.' : 'Tidak ada potongan pada periode ini?'))) kirim({ op: 'langkah', l: 'pot' }, 'Potongan selesai.').then(function () { H.tab = 'tf'; gambar(); }).catch(gagal); return;
         case 'serah': return mTgl('Tandai daftar transfer sudah diserahkan ke bendahara?', '<p>Daftar transfer Honor ' + e(H.per.label) + ' sudah Anda bawa ke bendahara. Transfer dilakukan oleh bendahara.</p>', 'Ya, sudah diserahkan', { op: 'langkah', l: 'serah' }, 'Dicatat sudah diserahkan.');
         case 'selesai': if ((await tanya('Selesaikan dan kunci periode Honor ' + H.per.label + '? Data tidak bisa diubah lagi kecuali kuncinya dibuka.'))) kirim({ op: 'langkah', l: 'selesai' }, 'Periode selesai dan terkunci.').then(function () { H.tab = 'r'; gambar(); }).catch(gagal); return;
