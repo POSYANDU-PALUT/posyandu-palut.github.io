@@ -198,3 +198,18 @@
 .v2m .tg.p{background:#fbdde9;color:#8a1f4d}
 .hn .htabs .hbd{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--a,#9a5b00);color:#fff;font-size:11px;font-weight:600;text-align:center;vertical-align:1px}
 .hn .htabs .hbd.ok{background:var(--g,#137a46)}
+
+/* ---- HP dan Telegram (modal) ---- */
+.v2m.hpm{max-width:560px}
+.v2m .hps{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid var(--line,#e4e7ec)}
+.v2m .hps:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.v2m .hps h3{margin:0 0 4px;font-size:15px;font-weight:600}
+.v2m .hps .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+.v2m .hpk{display:flex;gap:16px;align-items:center;margin:12px 0 0;padding:12px;border:1px solid var(--line,#e4e7ec);border-radius:12px}
+.v2m .hpq{flex:none;width:136px;height:136px;background:#fff;border-radius:8px;padding:4px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#444;text-align:center}
+.v2m .hpq svg{display:block;width:100%;height:100%}
+.v2m .hpc{display:block;font:600 24px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;margin:2px 0 4px;overflow-wrap:anywhere}
+.v2m .hpl{list-style:none;margin:12px 0 0;padding:0}
+.v2m .hpl li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line,#e4e7ec)}
+.v2m .hpl li div{min-width:0}.v2m .hpl small{display:block}
+@media (max-width:520px){.v2m .hpk{flex-direction:column;align-items:flex-start}.v2m .hpq{width:min(100%,220px);height:auto;aspect-ratio:1}}

@@ -15,6 +15,7 @@ var IK = {
   cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>', edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', sync: '<path d="M21 12a9 9 0 0 1-15.5 6.3M3 12A9 9 0 0 1 18.5 5.7M19 2v4h-4M5 22v-4h4"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'
 };
 function ic(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (IK[n] || '') + '</svg>'; }
@@ -223,7 +224,7 @@ function bar() {
   var dl = H.d.daftar || [];
   var opt = dl.map(function (x) { return '<option value="' + e(x.id) + '"' + (H.per && H.per.id === x.id ? ' selected' : '') + '>Honor ' + e(x.label) + '</option>'; }).join('');
   return '<div class="hbar">' + (dl.length ? '<label class="sel">' + ic('cal') + '<select data-hp aria-label="Periode honor">' + opt + '</select><b>' + (H.per ? 'Honor ' + e(H.per.label) : 'Pilih periode') + '</b></label>' : '') +
-    '<div class="sp"></div><button class="bt out sm" type="button" data-hx="semua">' + ic('list') + ' Semua periode</button><button class="bt out sm" type="button" data-hx="atur">' + ic('gear') + ' Pengaturan honor</button>' +
+    '<div class="sp"></div><button class="bt out sm" type="button" data-hx="hp">' + ic('phone') + ' HP dan Telegram</button><button class="bt out sm" type="button" data-hx="semua">' + ic('list') + ' Semua periode</button><button class="bt out sm" type="button" data-hx="atur">' + ic('gear') + ' Pengaturan honor</button>' +
     '<button class="bt pri sm" type="button" data-hx="baru">' + ic('plus') + ' Periode baru</button></div>';
 }
 function tabs() {
@@ -473,7 +474,7 @@ function vSetelah() {
   h += '<section class="cd tblc"><div class="hd"><div><h2>Penerusan honor setelah payroll</h2><p class="mu sm">Honor ini masuk ke rekening perantara (' + e(Object.keys(pr).join('; ')) + '). Tandai setiap baris setelah uangnya Anda teruskan.</p></div></div>' +
     '<div class="tw"><table class="tbl"><thead><tr><th>Kader di SK</th><th>Alasan</th><th>Penerima akhir</th><th class="n">Honor</th><th>Status</th><th></th></tr></thead><tbody>' + T.map(function (p) {
       var r = rOf(p.k), a = akhirOf(p, r), sendiri = !pengTer(p) && sama(a.nama, r.nama || p.nama);
-      var stt = !buka ? '<span class="pl">Menunggu pembayaran</span>' : p.fw ? '<span class="pl g">Sudah diteruskan</span><br><small class="mu">' + e(tglIso(p.fw.tgl)) + ' · ' + (p.fw.bukti ? 'bukti ada' : 'tanpa bukti') + '</small>' : '<span class="pl a">Belum diteruskan</span>';
+      var stt = !buka ? '<span class="pl">Menunggu pembayaran</span>' : p.fw ? '<span class="pl g">Sudah diteruskan</span><br><small class="mu">' + e(tglIso(p.fw.tgl)) + ' · ' + (p.fw.bukti ? 'bukti ada' : 'tanpa bukti') + srcTeks(p.fw) + '</small>' : '<span class="pl a">Belum diteruskan</span>';
       var tb = !buka ? '' : p.fw ? '<button class="bt out sm" type="button" data-hfwl="' + e(p.id) + '">Lihat</button>' : '<button class="bt pri sm" type="button" data-hfw="' + e(p.id) + '">Tandai diteruskan</button>';
       return '<tr><td><b>' + e(p.nama) + '</b><br><small class="mu">' + e((r.pos || '') + ' · ' + (r.jenis || '')) + '</small></td><td>' + e(alasanTer(p)) + '</td><td><b>' + e(a.nama || '-') + (sendiri ? ' (kader sendiri)' : '') + '</b><br><small class="mu">' + (a.no ? e(bankRapi(a.bank) + ' · ' + a.no) : 'Rekening tidak dicatat') + '</small></td><td class="n">' + rp(p.nom) + '</td><td>' + stt + '</td><td class="ac">' + tb + '</td></tr>';
     }).join('') + '</tbody></table></div><p class="hint" style="padding:0 4px">Setiap penandaan tercatat di Riwayat. Bukti transfer disimpan di Drive (folder Bukti Penerusan Honor) dan tidak dibagikan.</p></section>';
@@ -517,7 +518,7 @@ function mFw(id) {
 function mLihatFw(id) {
   var p = (H.per.potongan || []).filter(function (x) { return x.id === id; })[0]; if (!p || !p.fw) return;
   var r = H.per.penerima.filter(function (x) { return x.k === p.k; })[0], a = akhirOf(p, r), f = p.fw;
-  var w = modal('Sudah diteruskan', '<div class="calc"><div><span>Kader di SK</span><b>' + e(p.nama) + '</b></div><div><span>Penerima akhir</span><b>' + e(a.nama || '-') + '</b></div><div><span>Tanggal diteruskan</span><b>' + e(tglIso(f.tgl)) + '</b></div><div><span>Nominal</span><b>' + rp(f.nom) + '</b></div>' + (f.ket ? '<div><span>Catatan</span><b>' + e(f.ket) + '</b></div>' : '') + '<div class="mu"><span>Dicatat oleh</span><span>' + e(f.oleh || '') + '</span></div></div>' +
+  var w = modal('Sudah diteruskan', '<div class="calc"><div><span>Kader di SK</span><b>' + e(p.nama) + '</b></div><div><span>Penerima akhir</span><b>' + e(a.nama || '-') + '</b></div><div><span>Tanggal diteruskan</span><b>' + e(tglIso(f.tgl)) + '</b></div>' + (f.src === 'hp' || f.src === 'telegram' ? '<div><span>Dicatat lewat</span><b>' + (f.src === 'hp' ? 'HP' : 'Telegram') + '</b></div>' : '') + '<div><span>Nominal</span><b>' + rp(f.nom) + '</b></div>' + (f.ket ? '<div><span>Catatan</span><b>' + e(f.ket) + '</b></div>' : '') + '<div class="mu"><span>Dicatat oleh</span><span>' + e(f.oleh || '') + '</span></div></div>' +
     '<div data-bk style="margin-top:12px">' + (f.bukti ? '<p class="mu sm">Memuat bukti…</p>' : '<p class="mu sm">Tanpa bukti transfer.</p>') + '</div>' +
     '<p style="margin:10px 0 0"><a href="#" data-fwbatal style="color:var(--r)">Batalkan tanda sudah diteruskan</a></p>', 'Ubah', function () { setTimeout(function () { mFw(id); }, 50); });
   if (f.bukti) ambil('bukti', { per: H.per.id, pid: id }).then(function (x) {
@@ -526,6 +527,107 @@ function mLihatFw(id) {
     else { var bl = new Blob([Uint8Array.from(atob(x.b64), function (c) { return c.charCodeAt(0); })], { type: 'application/pdf' }); bk.innerHTML = '<a class="bt out sm" target="_blank" rel="noopener" href="' + URL.createObjectURL(bl) + '">Buka bukti (PDF)</a>'; }
   }).catch(function (er) { var bk = w.querySelector('[data-bk]'); if (bk) bk.innerHTML = '<p class="st bad">Bukti gagal dimuat: ' + e(er.message || er) + '</p>'; });
   w.querySelector('[data-fwbatal]').onclick = async function (ev) { ev.preventDefault(); if (!(await tanya('Batalkan tanda sudah diteruskan untuk ' + p.nama + '? Bukti yang tersimpan ikut dihapus.'))) return; PX.tutupModal(); kirim({ op: 'potfw', pid: id, batal: 1 }, 'Tanda dibatalkan.').catch(gagal); };
+}
+
+/* ---------- HP dan Telegram: sambungkan HP dan bot untuk bukti penerusan ---------- */
+function srcTeks(f) { return f && f.src === 'hp' ? ' · lewat HP' : f && f.src === 'telegram' ? ' · lewat Telegram' : ''; }
+function muatQR() {
+  if (window.qrcode) return Promise.resolve();
+  return new Promise(function (ok, no) {
+    var sc = document.querySelector('script[src^="pantau-v2.js"]'), v = sc ? ((sc.getAttribute('src').match(/[?&]v=([^&]+)/) || [])[1] || '') : '';
+    var s = document.createElement('script'); s.src = 'qr.js' + (v ? '?v=' + v : ''); s.onload = function () { ok(); }; s.onerror = function () { no(new Error('Kode QR gagal dimuat')); }; document.head.appendChild(s);
+  });
+}
+function qrSvg(teks) { var q = window.qrcode(0, 'M'); q.addData(teks); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+function jam(ms) { var d = new Date(ms); return String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'); }
+function pakaiTeks(ms) { if (!ms) return 'belum pernah dipakai'; var d = new Date(ms); return 'terakhir dipakai ' + tglId(d) + ' pukul ' + jam(ms); }
+function mHP() {
+  if (!(H.d && H.d.hv >= 3)) { alert(PESAN_GS); return; }
+  var w = document.createElement('div'); w.className = 'v2m hpm';
+  PX.bukaModal('HP dan Telegram', w);
+  var S = { hp: [], tg: {}, kHp: null, kTg: null, cek: null, msg: '', bad: false, sibuk: false, muat: true };
+  var base = new URL('bukti.html', location.href).href;
+  function pesan(t, bad) { S.msg = t || ''; S.bad = !!bad; }
+  function lukis() {
+    var h = '';
+    if (S.msg) h += '<p class="st' + (S.bad ? ' bad' : '') + '" role="' + (S.bad ? 'alert' : 'status') + '">' + e(S.msg) + '</p>';
+    if (S.muat) { w.innerHTML = '<p class="mu">Memuat…</p>'; return; }
+    /* --- HP --- */
+    h += '<section class="hps"><h3>iPhone: halaman Bukti Penerusan</h3><p class="mu sm">HP hanya bisa menandai penerusan dan mengirim foto bukti. NIK tidak tampil dan nomor rekening hanya 4 angka terakhir. Satu kode sambung berlaku 10 menit dan hanya sekali pakai.</p>';
+    if (S.kHp) {
+      h += '<div class="hpk"><div class="hpq" data-qr="hp" aria-label="Kode QR untuk menyambungkan HP"></div><div><span class="mu sm">Kode sambung</span><b class="hpc">' + e(S.kHp.kode) + '</b><small class="mu">Berlaku sampai pukul ' + jam(S.kHp.sampai) + '</small>' +
+        '<p class="sm" style="margin:8px 0 0">Buka kamera iPhone, arahkan ke kode QR, lalu ikuti petunjuk di layar HP. Atau buka <b>' + e(base.replace(/^https?:\/\//, '')) + '</b> lalu ketik kodenya.</p></div></div>';
+    }
+    h += '<div class="acts"><button class="bt pri sm" type="button" data-hp="kode"' + (S.sibuk ? ' disabled' : '') + '>' + ic('plus') + (S.kHp ? ' Buat kode baru' : ' Buat kode sambung HP') + '</button></div>';
+    h += S.hp.length ? '<ul class="hpl">' + S.hp.map(function (x) {
+      return '<li><div><b>' + e(x.nama) + '</b><small class="mu">Disambung ' + tglId(new Date(x.buat)) + ', ' + pakaiTeks(x.pakai) + '</small></div><button class="bt out sm" type="button" data-hp="cabut" data-id="' + e(x.id) + '">Putuskan</button></li>';
+    }).join('') + '</ul>' : '<p class="mu sm">Belum ada HP yang tersambung.</p>';
+    h += '</section>';
+    /* --- Telegram --- */
+    var t = S.tg;
+    h += '<section class="hps"><h3>Telegram: bot penerima bukti</h3>';
+    if (!t.token) {
+      h += '<p class="mu sm">Langkah satu kali: buka Telegram, cari <b>@BotFather</b>, kirim <b>/newbot</b>, beri nama, lalu salin kunci yang diberikan (bentuknya angka, titik dua, lalu huruf acak). Tempel di bawah. Kunci disimpan di server dan tidak pernah ditampilkan kembali.</p>' +
+        '<div class="fl"><label for="hpKunci">Kunci bot dari BotFather</label><input class="in" id="hpKunci" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text"></div>' +
+        '<div class="acts"><button class="bt pri sm" type="button" data-hp="kunci"' + (S.sibuk ? ' disabled' : '') + '>Simpan kunci</button></div>';
+    } else {
+      var cek = S.cek;
+      h += '<div class="kvl"><span>Bot</span><b>@' + e(t.bot || '-') + '</b></div>' +
+        '<div class="kvl"><span>Akun Telegram Paduka</span><b>' + (t.tersambung ? e(t.nama || 'tersambung') : 'belum disambungkan') + '</b></div>' +
+        '<div class="kvl"><span>Alamat bot di Telegram</span><b>' + (!cek ? 'belum diperiksa' : cek.cocok ? 'terpasang' : cek.terpasang ? 'terpasang tetapi berbeda, pasang ulang' : 'belum dipasang') + '</b></div>' +
+        (cek && cek.galatTerakhir ? '<p class="st bad">Telegram melaporkan: ' + e(cek.galatTerakhir) + '</p>' : '') +
+        (t.galat ? '<p class="st bad">Galat terakhir di server: ' + e(t.galat) + '</p>' : '') +
+        '<div class="kvl"><span>Mode coba</span><b>' + (t.coba ? 'HIDUP: bukti dibaca tetapi belum disimpan' : 'MATI: bukti yang cocok langsung disimpan') + '</b></div>' +
+        '<div class="acts"><button class="bt ' + (cek && cek.cocok ? 'out' : 'pri') + ' sm" type="button" data-hp="pasang"' + (S.sibuk ? ' disabled' : '') + '>' + (cek && cek.cocok ? 'Pasang ulang bot' : 'Pasang bot') + '</button>' +
+        '<button class="bt out sm" type="button" data-hp="periksa"' + (S.sibuk ? ' disabled' : '') + '>Periksa</button>' +
+        '<button class="bt out sm" type="button" data-hp="coba"' + (S.sibuk ? ' disabled' : '') + '>' + (t.coba ? 'Matikan mode coba' : 'Hidupkan mode coba') + '</button></div>';
+      if (S.kTg) {
+        var tl = 'https://t.me/' + encodeURIComponent(t.bot) + '?start=' + encodeURIComponent(S.kTg.kode);
+        h += '<div class="hpk"><div class="hpq" data-qr="tg" aria-label="Kode QR untuk menyambungkan Telegram"></div><div><span class="mu sm">Kode sambung Telegram</span><b class="hpc">' + e(S.kTg.kode) + '</b><small class="mu">Berlaku sampai pukul ' + jam(S.kTg.sampai) + '</small>' +
+          '<p class="sm" style="margin:8px 0 0">Di HP: pindai kode QR lalu tekan <b>Mulai</b>. Atau kirim <b>/sambung ' + e(S.kTg.kode) + '</b> ke @' + e(t.bot) + '.</p><p class="sm" style="margin:6px 0 0"><a href="' + e(tl) + '" target="_blank" rel="noopener">Buka bot di Telegram</a></p></div></div>';
+      }
+      h += '<div class="acts"><button class="bt pri sm" type="button" data-hp="tgkode"' + (S.sibuk ? ' disabled' : '') + '>' + ic('plus') + (t.tersambung ? ' Sambungkan akun lain' : ' Buat kode sambung Telegram') + '</button>' +
+        (t.tersambung ? '<button class="bt out sm" type="button" data-hp="tgputus"' + (S.sibuk ? ' disabled' : '') + '>Putuskan akun</button>' : '') +
+        '<button class="bt ghost sm" type="button" data-hp="kunciubah"' + (S.sibuk ? ' disabled' : '') + '>Ganti kunci bot</button></div>';
+    }
+    h += '<p class="hint">Sekali saja di Apps Script: tambahkan layanan <b>Drive API</b> (menu Layanan, tanda +), lalu jalankan fungsi <b>izinkanBotTelegram</b> dan setujui izinnya. Ini yang membuat bot bisa membaca tulisan pada gambar bukti.</p></section>';
+    w.innerHTML = h;
+    ['hp', 'tg'].forEach(function (j) {
+      var k = j === 'hp' ? S.kHp : S.kTg, el = w.querySelector('[data-qr=' + j + ']'); if (!k || !el) return;
+      var teks = j === 'hp' ? base + '?s=' + k.kode : 'https://t.me/' + S.tg.bot + '?start=' + k.kode;
+      muatQR().then(function () { el.innerHTML = qrSvg(teks); }).catch(function () { el.textContent = 'Kode QR tidak bisa dibuat. Pakai kode di samping.'; });
+    });
+  }
+  function jalan(op, f, ok) {
+    S.sibuk = true; pesan(''); lukis();
+    return kirim(Object.assign({ op: op }, f || {}), ok).then(function (r) { S.sibuk = false; return r; }).catch(function (er) { S.sibuk = false; pesan(er.message || String(er), true); lukis(); throw er; });
+  }
+  function ambilInfo() {
+    return ambil('hpinfo').then(function (r) { S.hp = r.hp || []; S.tg = r.tg || {}; S.muat = false; lukis(); if (S.tg.token) periksa(true); })
+      .catch(function (er) { S.muat = false; pesan(er.message || String(er), true); lukis(); });
+  }
+  function periksa(diam) {
+    return ambil('tgcek', { url: ARSIP_URL }).then(function (r) { S.cek = r.cek; lukis(); }).catch(function (er) { if (!diam) { pesan(er.message || String(er), true); } lukis(); });
+  }
+  w.addEventListener('click', async function (ev) {
+    var b = ev.target.closest('[data-hp]'); if (!b || S.sibuk) return;
+    var a = b.getAttribute('data-hp');
+    try {
+      if (a === 'kode') { var r = await jalan('hpkode'); S.hp = r.hp || S.hp; S.kHp = { kode: r.kode, sampai: Date.now() + 10 * 60 * 1000 }; lukis(); }
+      else if (a === 'cabut') { if (!(await tanya('Putuskan HP ini? HP tersebut tidak bisa lagi mengirim bukti sampai disambungkan ulang dengan kode baru.'))) return; var r2 = await jalan('hpcabut', { hid: b.getAttribute('data-id') }, 'HP diputuskan.'); S.hp = r2.hp || []; lukis(); }
+      else if (a === 'kunci') {
+        var kn = (w.querySelector('#hpKunci') || {}).value || ''; if (!kn.trim()) { pesan('Tempel kunci bot dulu.', true); lukis(); return; }
+        var r3 = await jalan('tgkunci', { kunci: kn.trim() }, 'Kunci bot tersimpan.'); S.tg = r3.tg || S.tg; S.kTg = null; S.cek = null; lukis(); periksa(true);
+      }
+      else if (a === 'kunciubah') { if (!(await tanya('Ganti kunci bot? Bot lama berhenti dipakai, akun Telegram diputus, dan bot baru harus dipasang ulang.'))) return; S.tg.token = false; S.kTg = null; lukis(); }
+      else if (a === 'pasang') { var r4 = await jalan('tgpasang', { url: ARSIP_URL }, 'Bot dipasang.'); S.tg = r4.tg || S.tg; await periksa(); }
+      else if (a === 'periksa') { S.sibuk = true; lukis(); await periksa(); S.sibuk = false; lukis(); }
+      else if (a === 'coba') { var r5 = await jalan('tgcoba', { hidup: !S.tg.coba }, S.tg.coba ? 'Mode coba dimatikan.' : 'Mode coba dihidupkan.'); S.tg = r5.tg || S.tg; lukis(); }
+      else if (a === 'tgkode') { var r6 = await jalan('tgkode'); S.tg = r6.tg || S.tg; S.kTg = { kode: r6.kode, sampai: Date.now() + 10 * 60 * 1000 }; lukis(); }
+      else if (a === 'tgputus') { if (!(await tanya('Putuskan akun Telegram Paduka dari bot? Bot berhenti melayani akun itu sampai disambungkan lagi.'))) return; var r7 = await jalan('tgputus', {}, 'Akun Telegram diputuskan.'); S.tg = r7.tg || S.tg; S.kTg = null; lukis(); }
+    } catch (er) { /* pesan sudah ditampilkan oleh jalan() */ }
+  });
+  lukis(); ambilInfo();
 }
 
 /* ---------- Daftar Transfer ---------- */
@@ -1806,6 +1908,7 @@ function pasang(ct) {
         case 'tutupsemua': H.view = ''; return gambar();
         case 'baru': return mBaru();
         case 'atur': return mAtur();
+        case 'hp': return mHP();
         case 'tambah': return mTambah();
         case 'segarkan': if ((await tanya('Samakan daftar penerima dengan SK terbaru di Data Posyandu? Ubahan nominal yang sudah ada tetap dipakai.'))) kirim({ op: 'segarkan' }, 'Daftar disamakan dengan SK.').catch(gagal); return;
         case 'cetak': if ((await tanya(st().cetak ? 'Catat cetak ulang daftar bayar?' : 'Tandai daftar bayar sudah dicetak?'))) kirim({ op: 'langkah', l: 'cetak' }, 'Dicatat sudah dicetak.').catch(gagal); return;

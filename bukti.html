@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bukti Teruskan">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1421" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon-pantau.png">
+<title>Bukti Penerusan Honor</title>
+<style>
+:root{--bg:#f4f5f7;--sf:#fff;--line:#e4e7ec;--fg:#121a2f;--mu:#5d6679;--g:#137a46;--gs:#e6f4ec;--a:#9a5b00;--as:#fff3d6;--r:#b4322a;--rs:#fdecea;--pri:#084a29;--prit:#fff;--sh:0 8px 28px rgba(18,26,47,.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1421;--sf:#171e30;--line:#2a3350;--fg:#e9edf7;--mu:#a3abc0;--g:#5fd394;--gs:#14301f;--a:#f3c46b;--as:#3a2c0e;--r:#ff8f86;--rs:#3a1816;--pri:#5fd394;--prit:#0f1421;--sh:0 8px 28px rgba(0,0,0,.5)}}
+:root[data-theme=dark]{--bg:#0f1421;--sf:#171e30;--line:#2a3350;--fg:#e9edf7;--mu:#a3abc0;--g:#5fd394;--gs:#14301f;--a:#f3c46b;--as:#3a2c0e;--r:#ff8f86;--rs:#3a1816;--pri:#5fd394;--prit:#0f1421;--sh:0 8px 28px rgba(0,0,0,.5)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px}
+h1{font-size:22px;line-height:1.2;margin:0 0 2px;font-weight:700}
+.mu{color:var(--mu)}.sm{font-size:13.5px}
+.ring{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}.ring i{display:block;height:100%;background:var(--g);width:0;transition:width .25s ease}
+.cari{width:100%;margin-top:10px;height:46px;border:1px solid var(--line);border-radius:23px;background:var(--sf);color:var(--fg);padding:0 16px;font:inherit}
+.cari::placeholder{color:var(--mu)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+h2{font-size:14px;margin:22px 4px 8px;color:var(--mu);font-weight:600}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--sf);color:var(--fg);border-radius:18px;padding:12px 14px;margin:0 0 8px;font:inherit;cursor:pointer;min-height:64px}
+.row .t{flex:1;min-width:0}.row b{display:block;overflow-wrap:anywhere}.row small{display:block;color:var(--mu);font-size:13px}
+.row .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.row.ok{background:var(--gs);border-color:transparent}
+.pl{display:inline-block;font-size:12.5px;font-weight:600;border-radius:99px;padding:1px 9px;margin-top:3px}.pl.g{background:var(--g);color:var(--prit)}.pl.a{background:var(--as);color:var(--a)}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:24px;border:1px solid var(--line);background:var(--sf);color:var(--fg);font:inherit;font-weight:600;cursor:pointer}
+.bt.pri{background:var(--pri);color:var(--prit);border-color:var(--pri)}.bt.rd{background:var(--rs);color:var(--r);border-color:transparent}.bt:disabled{opacity:.5;cursor:not-allowed}
+.bt.blk{display:flex;width:100%}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}
+.in{width:100%;height:48px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);padding:0 14px;font:inherit}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.msg{border-radius:14px;padding:10px 14px;margin:12px 0;font-size:14.5px}.msg.bad{background:var(--rs);color:var(--r)}.msg.warn{background:var(--as);color:var(--a)}.msg.good{background:var(--gs);color:var(--g)}
+ol{padding-left:20px;margin:8px 0}li{margin:6px 0}
+.skl{height:64px;border-radius:18px;background:var(--line);margin:0 0 8px}
+.kosong{text-align:center;padding:36px 12px;color:var(--mu)}
+.lay{position:fixed;inset:0;background:rgba(10,15,30,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sh{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;background:var(--sf);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--sh)}
+.sh h3{margin:0 0 2px;font-size:19px}
+.pv{display:block;max-width:100%;max-height:42vh;border-radius:14px;border:1px solid var(--line);margin:10px auto 0}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.kv span:first-child{color:var(--mu)}.kv b{text-align:right;overflow-wrap:anywhere}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;max-width:520px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:16px;padding:12px 16px;box-shadow:var(--sh);font-weight:600}
+.foot{margin-top:28px;text-align:center;font-size:13px;color:var(--mu)}
+.foot button{background:none;border:0;color:var(--mu);text-decoration:underline;font:inherit;min-height:44px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ring i{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Bukti Penerusan</h1>
+    <div class="mu sm" id="sub" aria-live="polite">Memuat…</div>
+    <div class="ring" id="ringw" hidden><i id="ring"></i></div>
+    <input class="cari" id="cari" type="search" placeholder="Cari nama kader atau penerima" aria-label="Cari nama" hidden autocomplete="off" autocapitalize="off" spellcheck="false">
+  </header>
+  <main id="isi"></main>
+  <div class="foot" id="foot" hidden><button type="button" id="ulang">Sambungkan ulang HP ini</button><div>Bukti Penerusan 20261202b</div></div>
+</div>
+<div id="lay" class="lay" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+var ARSIP_URL='https://script.google.com/macros/s/AKfycbwnaGeg2gGim7aViuugfbN8TWg3XeTBxjE041tp6dd9PSyUpadGqOUD_d4EFsojjqgugw/exec';
+var LS={get:function(k){try{return localStorage.getItem(k)}catch(x){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(x){}},del:function(k){try{localStorage.removeItem(k)}catch(x){}}};
+var S={k:LS.get('bukti-k')||'',pers:[],hari:'',cari:'',sheet:null,tm:0};
+var $=function(i){return document.getElementById(i)};
+function e(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function rp(n){return 'Rp'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+var BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function tgl(t){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t||''));return m?(+m[3])+' '+BLN[+m[2]-1]+' '+m[1]:String(t||'')}
+function standalone(){try{return window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches}catch(x){return false}}
+function toast(t){var b=$('toast');b.textContent=t;b.hidden=false;clearTimeout(S.tm);S.tm=setTimeout(function(){b.hidden=true},3800)}
+/* ---------- server ---------- */
+function jsonp(q,ms){
+  return new Promise(function(res,rej){
+    var cb='hp_'+Math.random().toString(36).slice(2,12),s=document.createElement('script'),t=setTimeout(function(){fin();rej(new Error('Server tidak menjawab. Periksa sinyal lalu coba lagi.'))},ms||30000);
+    function fin(){clearTimeout(t);try{delete window[cb]}catch(x){window[cb]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
+    window[cb]=function(r){fin();res(r)};s.onerror=function(){fin();rej(new Error('Tidak bisa menghubungi server. Periksa sinyal lalu coba lagi.'))};
+    q.cb=cb;s.src=ARSIP_URL+'?'+new URLSearchParams(q).toString();document.head.appendChild(s);
+  });
+}
+function idBaru(){return 'a'+Math.random().toString(36).slice(2,12)+Date.now().toString(36)}
+function tunda(ms){return new Promise(function(r){setTimeout(r,ms)})}
+/* Cadangan: formulir tersembunyi, server membalas lewat postMessage (sama seperti Pantau). */
+function viaFormulir(body,id){
+  return new Promise(function(res,rej){
+    var fr=document.createElement('iframe'),fm=document.createElement('form'),inp=document.createElement('input'),tm;
+    fr.name='f'+id;fr.style.display='none';fm.method='POST';fm.action=ARSIP_URL;fm.target=fr.name;fm.style.display='none';inp.type='hidden';inp.name='data';inp.value=JSON.stringify(body);fm.appendChild(inp);
+    function fin(){clearTimeout(tm);window.removeEventListener('message',pj);if(fr.parentNode)fr.parentNode.removeChild(fr);if(fm.parentNode)fm.parentNode.removeChild(fm)}
+    function pj(ev){var d=ev&&ev.data,h='';if(!d||typeof d!=='object'||d.t!==id)return;try{h=new URL(ev.origin).hostname}catch(x){return}if(!/(^|\.)(googleusercontent|google)\.com$/.test(h))return;fin();res(d)}
+    window.addEventListener('message',pj);tm=setTimeout(function(){fin();rej(new Error('timeout'))},60000);
+    document.body.appendChild(fr);document.body.appendChild(fm);fm.submit();
+  });
+}
+function hasilAkhir(dj){if(dj&&dj.ok)return dj;var er=new Error((dj&&dj.pesan)||'Gagal menyimpan');er.pasti=true;throw er}
+async function kirim(o,id){
+  var body=Object.assign({aksi:'hp',id:id,t:id,k:S.k},o),dj=null,ac=new AbortController(),tm=setTimeout(function(){ac.abort()},45000);
+  try{var r=await fetch(ARSIP_URL,{method:'POST',body:new URLSearchParams({data:JSON.stringify(Object.assign({via:'f'},body))}),signal:ac.signal,credentials:'omit',redirect:'follow'});dj=await r.json()}catch(x){dj=null}
+  clearTimeout(tm);
+  if(dj&&dj.t===id)return hasilAkhir(dj);
+  /* jawaban tidak terbaca: tanyakan hasilnya (server tidak mengerjakan id yang sama dua kali) */
+  for(var i=0;i<4;i++){
+    try{var rh=await jsonp({aksi:'hasil',id:id,tag:'a'},8000);if(rh&&rh.tunggu!==true&&(rh.ok||rh.pesan))return hasilAkhir(rh)}catch(x){}
+    await tunda(700);
+  }
+  /* belum ada hasil: kirim ulang dengan id yang sama lewat formulir */
+  try{return hasilAkhir(await viaFormulir(body,id))}
+  catch(er){
+    if(er&&er.pasti)throw er;
+    var e2=new Error('Jawaban dari server tidak terbaca. Periksa daftar, lalu tekan Simpan lagi bila belum hijau.');e2.pasti=false;throw e2;
+  }
+}
+function aksesDicabut(){S.k='';LS.del('bukti-k');tutup();layarSambung('Akses HP ini tidak berlaku lagi (mungkin sudah diputus). Sambungkan lagi dengan kode dari Pantau.')}
+async function muat(diam){
+  if(!diam)lukisMuat();
+  try{
+    var r=await jsonp({aksi:'hp',op:'daftar',k:S.k});
+    if(r&&r.login===false){aksesDicabut();return}
+    if(!r||!r.ok)throw new Error((r&&r.pesan)||'Gagal memuat');
+    S.pers=r.pers||[];S.hari=r.hari||'';lukis();
+  }catch(er){if(!diam)lukisGalat(er.message);else toast(er.message)}
+}
+/* ---------- tampilan ---------- */
+function lukisMuat(){$('sub').textContent='Memuat…';$('ringw').hidden=true;$('cari').hidden=true;$('foot').hidden=false;$('isi').innerHTML='<div class="skl"></div><div class="skl"></div><div class="skl"></div>'}
+function lukisGalat(m){$('sub').textContent='Tidak bisa memuat';$('ringw').hidden=true;$('cari').hidden=true;$('isi').innerHTML='<div class="msg bad" role="alert">'+e(m)+'</div><button class="bt pri blk" type="button" id="coba">Coba lagi</button>';$('coba').onclick=function(){muat()}}
+function layarSambung(pesan,kode){
+  $('sub').textContent='Sambungkan HP ini ke Pantau';$('ringw').hidden=true;$('cari').hidden=true;$('foot').hidden=true;
+  var std=standalone(),h='';
+  if(pesan)h+='<div class="msg warn" role="alert">'+e(pesan)+'</div>';
+  if(!std&&!S.langsung){
+    h+='<div class="card"><b>Pasang dulu di layar utama</b><p class="mu sm" style="margin:4px 0 0">Supaya mudah dibuka seperti aplikasi dan tetap tersambung:</p><ol><li>Tekan tombol <b>Bagikan</b> di Safari.</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</li><li>Buka ikon <b>Bukti Teruskan</b> dari layar utama.</li><li>Ketik kode dari Pantau (berlaku 10 menit) lalu tekan Sambungkan.</li></ol></div>';
+    h+='<button class="bt blk" type="button" id="langsung">Pakai di Safari saja, tanpa ikon</button>';
+  }else{
+    h+='<div class="card"><label for="kode" style="margin-top:0">Kode dari Pantau</label><input class="in" id="kode" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9" placeholder="Contoh: K7M2QX9P" value="'+e(kode||'')+'" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700">'+
+      '<label for="nm">Nama HP ini</label><input class="in" id="nm" maxlength="30" value="'+e(LS.get('bukti-nama')||'iPhone')+'" autocomplete="off">'+
+      '<p class="mu sm">Kode dibuat di Pantau: menu Honor, tombol HP dan Telegram. Berlaku 10 menit dan hanya sekali pakai.</p>'+
+      '<button class="bt pri blk" type="button" id="sambung">Sambungkan</button><div id="smsg"></div></div>';
+  }
+  $('isi').innerHTML=h;
+  var lg=$('langsung');if(lg)lg.onclick=function(){S.langsung=1;layarSambung('',kode)};
+  var sb=$('sambung');if(sb){sb.onclick=sambung;$('kode').addEventListener('keydown',function(ev){if(ev.key==='Enter')sambung()})}
+}
+async function sambung(){
+  var kd=$('kode').value.toUpperCase().replace(/[^A-Z0-9]/g,''),nm=$('nm').value.trim()||'HP',m=$('smsg'),b=$('sambung');
+  if(kd.length!==8){m.innerHTML='<div class="msg bad" role="alert">Kode terdiri dari 8 huruf atau angka.</div>';return}
+  b.disabled=true;b.textContent='Menyambungkan…';m.innerHTML='';
+  try{
+    var r=await jsonp({aksi:'hp',op:'tukar',kode:kd,nama:nm});
+    if(!r||!r.ok)throw new Error((r&&r.pesan)||'Gagal menyambungkan');
+    S.k=r.k;LS.set('bukti-k',r.k);LS.set('bukti-nama',nm);S.langsung=0;try{history.replaceState(null,'',location.pathname)}catch(x){}toast('Tersambung.');muat();
+  }catch(er){b.disabled=false;b.textContent='Sambungkan';m.innerHTML='<div class="msg bad" role="alert">'+e(er.message)+'</div>'}
+}
+function semuaBaris(){var l=[];S.pers.forEach(function(p){p.rows.forEach(function(r){l.push({p:p,r:r})})});return l}
+function cocokCari(r){var q=S.cari.trim().toLowerCase();if(!q)return true;return (r.nama+' '+r.akhir+' '+r.pos).toLowerCase().indexOf(q)>=0}
+function lukis(){
+  var all=semuaBaris(),bl=all.filter(function(x){return !x.r.fw}).length;
+  $('foot').hidden=false;
+  if(!all.length){$('sub').textContent='Belum ada yang perlu diteruskan';$('ringw').hidden=true;$('cari').hidden=true;
+    $('isi').innerHTML='<div class="kosong"><b>Tidak ada honor yang menunggu</b><p>Honor yang diteruskan muncul di sini setelah daftar transfer ditandai sudah diserahkan ke bendahara di Pantau.</p></div><button class="bt blk" type="button" id="segar">Muat ulang</button>';$('segar').onclick=function(){muat()};return}
+  $('sub').textContent=bl?bl+' belum ada bukti, '+(all.length-bl)+' sudah':'Semua sudah diteruskan';
+  $('ringw').hidden=false;$('ring').style.width=Math.round((all.length-bl)/all.length*100)+'%';$('cari').hidden=false;
+  var h='',ada=false;
+  S.pers.forEach(function(p){
+    var rs=p.rows.filter(cocokCari).sort(function(a,b){return (a.fw?1:0)-(b.fw?1:0)});if(!rs.length)return;ada=true;
+    h+='<h2>'+e(p.label)+'</h2>'+rs.map(function(r){
+      var sendiri=String(r.akhir).toLowerCase()===String(r.nama).toLowerCase(),ket=sendiri?'Kader sendiri · '+e(r.pos):'Untuk kader '+e(r.nama)+' · '+e(r.pos);
+      var rek=r.bank||r.no4?'<small>'+e((r.bank||'')+(r.no4?' ••••'+r.no4:''))+'</small>':'';
+      var pl=r.fw?'<span class="pl g">Sudah diteruskan</span> <small style="display:inline">'+e(tgl(r.fw.tgl))+'</small>':'<span class="pl a">Belum ada bukti</span>';
+      return '<button type="button" class="row'+(r.fw?' ok':'')+'" data-p="'+e(p.id)+'" data-r="'+e(r.pid)+'"><span class="t"><b>'+e(String(r.akhir).toUpperCase())+'</b><small>'+ket+'</small>'+rek+pl+'</span><span class="n">'+rp(r.nom)+'</span></button>';
+    }).join('');
+  });
+  $('isi').innerHTML=ada?h:'<div class="kosong">Tidak ada nama yang cocok dengan pencarian.</div>';
+}
+/* ---------- lembar simpan ---------- */
+function tutup(){$('lay').hidden=true;$('lay').innerHTML='';S.sheet=null}
+function cari(per,pid){var x=semuaBaris().filter(function(y){return y.p.id===per&&y.r.pid===pid})[0];return x||null}
+function buka(per,pid){
+  var x=cari(per,pid);if(!x)return;$('toast').hidden=true;S.sheet={per:per,pid:pid,id:idBaru(),foto:null,sibuk:false};
+  var r=x.r,sendiri=String(r.akhir).toLowerCase()===String(r.nama).toLowerCase(),h='<div class="sh" role="dialog" aria-modal="true" aria-label="Bukti penerusan"><h3>'+e(String(r.akhir).toUpperCase())+'</h3><div class="mu sm">'+(sendiri?'Kader sendiri':'Untuk kader '+e(r.nama))+' · '+e(r.pos)+'</div>';
+  h+='<div style="margin:10px 0 4px"><div class="kv"><span>Honor</span><b>'+rp(r.nom)+'</b></div>'+(r.bank||r.no4?'<div class="kv"><span>Rekening</span><b>'+e((r.bank||'')+(r.no4?' ••••'+r.no4:''))+'</b></div>':'')+'</div>';
+  if(r.fw){
+    h+='<div class="msg good">Sudah diteruskan tanggal '+e(tgl(r.fw.tgl))+(r.fw.bukti?', bukti ada':', tanpa bukti')+(r.fw.src&&r.fw.src!=='komputer'?' (lewat '+(r.fw.src==='hp'?'HP':'Telegram')+')':'')+'.</div>';
+    h+='<div id="bt"></div><button class="bt blk" type="button" id="tutup" style="margin-top:8px">Tutup</button>';
+    if(!r.fw.bukti){h+='<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">'+formFoto(true)}
+    else h+='<button class="bt rd blk" type="button" id="batal" style="margin-top:8px">Batalkan tanda diteruskan</button>';
+  }else h+=formFoto(false);
+  $('lay').innerHTML=h+'</div>';$('lay').hidden=false;pasangLembar(r);
+}
+function formFoto(lengkapi){
+  return '<label for="fto">'+(lengkapi?'Tambahkan foto bukti':'Foto bukti transfer')+'</label><input id="fto" type="file" accept="image/*" hidden><button class="bt blk" type="button" id="pilih">Pilih foto dari galeri</button><div id="pvw"></div>'+
+    '<label for="tg">Tanggal diteruskan</label><input class="in" type="date" id="tg" value="'+e(S.hari||'')+'" max="'+e(S.hari||'')+'"><div id="lm"></div>'+
+    '<button class="bt pri blk" type="button" id="simpan" style="margin-top:14px" disabled>Simpan, sudah diteruskan</button><button class="bt blk" type="button" id="tutup" style="margin-top:8px">Batal</button>';
+}
+function pasangLembar(r){
+  var tt=$('tutup');if(tt)tt.onclick=tutup;
+  $('lay').onclick=function(ev){if(ev.target===$('lay')&&!(S.sheet&&S.sheet.sibuk))tutup()};
+  var pl=$('pilih'),fo=$('fto');
+  if(pl){
+    pl.onclick=function(){fo.click()};
+    fo.onchange=async function(){
+      var f=fo.files&&fo.files[0];if(!f)return;$('lm').innerHTML='';
+      try{var b=await siap(f);S.sheet.foto=b;$('pvw').innerHTML='<img class="pv" alt="Pratinjau bukti transfer" src="data:image/jpeg;base64,'+b+'">';pl.textContent='Ganti foto';$('simpan').disabled=false}
+      catch(er){$('lm').innerHTML='<div class="msg bad" role="alert">'+e(er.message)+'</div>'}
+    };
+    $('simpan').onclick=function(){simpan(r)};
+  }
+  var bt=$('batal');if(bt)bt.onclick=function(){
+    bt.outerHTML='<div class="msg warn">Bukti yang tersimpan ikut dihapus. Lanjutkan?</div><button class="bt rd blk" type="button" id="yakin">Ya, batalkan tanda</button>';
+    $('yakin').onclick=function(){batalkan()};
+  };
+  var x=cari(S.sheet.per,S.sheet.pid);
+  if(x&&x.r.fw&&x.r.fw.bukti){/* bukti tidak ditampilkan di HP: tidak diambil dari server agar ringan dan privat */}
+}
+function siap(f){
+  return new Promise(function(ok,no){
+    if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|heic|heif)$/i.test(f.name||''))return no(new Error('Pilih foto atau tangkapan layar.'));
+    var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){var sk=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*sk));c.height=Math.max(1,Math.round(im.height*sk));
+      var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8).split(',')[1])};
+    im.onerror=function(){URL.revokeObjectURL(u);no(new Error('Foto tidak bisa dibaca. Coba foto lain.'))};
+    im.src=u;
+  });
+}
+async function simpan(r){
+  var s=S.sheet;if(!s||s.sibuk||!s.foto)return;var tg=$('tg').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(tg)){$('lm').innerHTML='<div class="msg bad" role="alert">Isi tanggal diteruskan.</div>';return}
+  var b=$('simpan');s.sibuk=true;b.disabled=true;b.textContent='Menyimpan…';$('lm').innerHTML='';
+  try{
+    var o=await kirim({op:'simpan',per:s.per,pid:s.pid,tgl:tg,nom:r.nom,bukti:s.foto,mime:'image/jpeg'},s.id);
+    S.pers=o.pers||S.pers;tutup();lukis();toast('Tersimpan: '+r.akhir+' sudah diteruskan.');
+  }catch(er){
+    s.sibuk=false;b.disabled=false;b.textContent='Simpan, sudah diteruskan';
+    if(er.pasti===false){$('lm').innerHTML='<div class="msg warn" role="alert">'+e(er.message)+'</div>';muat(true)}
+    else $('lm').innerHTML='<div class="msg bad" role="alert">'+e(er.message)+'</div>';
+    if(er.pasti&&/Akses HP/.test(er.message))aksesDicabut();
+  }
+}
+async function batalkan(){
+  var s=S.sheet;if(!s||s.sibuk)return;s.sibuk=true;var b=$('yakin');b.disabled=true;b.textContent='Membatalkan…';
+  try{var o=await kirim({op:'batal',per:s.per,pid:s.pid},idBaru());S.pers=o.pers||S.pers;tutup();lukis();toast('Tanda dibatalkan.')}
+  catch(er){s.sibuk=false;b.disabled=false;b.textContent='Ya, batalkan tanda';muat(true);toast(er.message)}
+}
+/* ---------- mulai ---------- */
+$('isi').addEventListener('click',function(ev){var b=ev.target.closest('[data-p]');if(b)buka(b.getAttribute('data-p'),b.getAttribute('data-r'))});
+$('cari').addEventListener('input',function(){S.cari=this.value;lukis()});
+$('ulang').onclick=function(){S.k='';LS.del('bukti-k');S.langsung=0;layarSambung('')};
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!$('lay').hidden&&!(S.sheet&&S.sheet.sibuk))tutup()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.k&&$('lay').hidden)muat(true)});
+(function(){
+  var u=new URL(location.href),kode=(u.searchParams.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(u.searchParams.has('s')&&!standalone()){/* di Safari: kode dibiarkan untuk dipakai di ikon layar utama */}
+  if(S.k){if(u.searchParams.has('s')){try{history.replaceState(null,'',u.pathname)}catch(x){}}muat();return}
+  layarSambung('',kode);
+  if(kode&&standalone()){setTimeout(function(){if($('kode')&&$('kode').value===kode)sambung()},300)}
+})();
+</script>
+</body>
+</html>

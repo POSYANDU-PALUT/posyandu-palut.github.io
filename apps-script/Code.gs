@@ -328,6 +328,7 @@ function doGet(e) {
   else if (p.aksi === 'tlterima') { hasil = terimaLembarGet(p); }
   else if (p.aksi === 'lembarkel') { hasil = lembarKelurahan(p); }
   else if (p.aksi === 'honor') { try { hasil = honorGet(p); } catch (er) { hasil = { ok: false, pesan: String(er.message || er) }; } }
+  else if (p.aksi === 'hp') { try { hasil = hpGet(p); } catch (er) { hasil = { ok: false, pesan: String(er.message || er) }; } }
   else if (p.aksi === 'pdf') {
     // Unduh PDF laporan (hanya setelah login). Operator hanya boleh laporan kelurahannya.
     var w5 = masuk(p.u, p.p);
@@ -804,6 +805,7 @@ function ambilPdf(nomor, w) {
 }
 
 function doPost(e) {
+  if (e && e.parameter && e.parameter.tg) return tgTerima(e);   // kiriman dari Telegram (bot bukti penerusan)
   var tag = 's'; T_MULAI = Date.now();
   try {
     var d = JSON.parse((e.parameter && e.parameter.data) ? e.parameter.data : e.postData.contents);
@@ -854,6 +856,7 @@ function doPost(e) {
       if (d.aksi === 'pemeliharaan') { tag = 'a'; return aturPemeliharaan(d); }
       if (d.aksi === 'kosongkantes') { tag = 'a'; return kosongkanTes(d); }
       if (d.aksi === 'honor') { tag = 'a'; return honorPost(d); }
+      if (d.aksi === 'hp') { tag = 'a'; return hpPost(d); }
       throw new Error('Aksi tidak dikenal');
     } finally {
       try { kunci.releaseLock(); } catch (x) {}
@@ -2127,22 +2130,33 @@ function hPot(d, w) {
 
 /* ---------- penerusan honor setelah payroll ---------- */
 /* Boleh setelah daftar transfer diserahkan ke bendahara, juga saat periode sudah selesai (penerusan bisa terjadi belakangan). */
-function hPotFw(d, w) {
-  var per = hBacaPer(d.per), st = per.st || {};
+function hPotFw(d, w) { return hFwKerja(d, w, 'komputer'); }
+/* Mesin penyimpan penerusan yang dipakai bersama oleh tiga jalur: komputer (Pantau), HP (halaman Bukti Penerusan), dan Telegram.
+   sumber = 'komputer' | 'hp' | 'telegram'. Dari HP dan Telegram: wajib ada foto, dan baris yang sudah ditandai tidak boleh ditimpa
+   (kecuali tanda lama belum punya bukti). */
+var HW_SUMBER = { komputer: '', hp: ' (lewat HP)', telegram: ' (lewat Telegram)' };
+function hFwKerja(d, w, sumber) {
+  var per = hBacaPer(d.per), st = per.st || {}, lbl = HW_SUMBER[sumber] || '';
   if (!st.serah && !st.selesai) throw new Error('Penerusan dicatat setelah daftar transfer diserahkan ke bendahara');
   var q = (per.potongan || []).filter(function (x) { return x.id === d.pid; })[0];
   if (!q) throw new Error('Baris tidak ditemukan');
   if (q.tipe === 'potong') throw new Error('Baris ini potongan, bukan honor diteruskan');
+  if (sumber !== 'komputer' && !hIsTer(q)) throw new Error('Baris ini bukan honor yang diteruskan');
   if (d.batal) {
+    if (!q.fw) throw new Error('Baris ini belum ditandai diteruskan');
     if (q.fw && q.fw.bukti) { try { DriveApp.getFileById(q.fw.bukti).setTrashed(true); } catch (x) {} }
     delete q.fw;
-    hCatat(w, per.id, 'Batalkan tanda diteruskan ' + q.nama, '', '');
+    hCatat(w, per.id, 'Batalkan tanda diteruskan ' + q.nama + lbl, '', '');
     hSimpanPer(per); return per;
+  }
+  if (sumber !== 'komputer') {
+    if (!d.bukti) throw new Error('Foto bukti belum dipilih');
+    if (q.fw && q.fw.bukti) throw new Error('Baris ini sudah ditandai diteruskan. Batalkan dulu bila ingin menggantinya.');
   }
   var tgl = String(d.tgl || ''), nom = hInt(d.nom, -1);
   if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(tgl)) throw new Error('Tanggal diteruskan tidak valid');
   if (!(nom > 0)) throw new Error('Nominal diteruskan harus lebih dari 0');
-  var fw = { tgl: tgl, nom: nom, ket: hTeks(d.ket, 200), oleh: w.u, t: Date.now(), bukti: q.fw && q.fw.bukti ? q.fw.bukti : '' };
+  var fw = { tgl: tgl, nom: nom, ket: hTeks(d.ket, 200), oleh: w.u, t: Date.now(), bukti: q.fw && q.fw.bukti ? q.fw.bukti : '', src: sumber };
   if (d.bukti) {
     var mime = String(d.mime || '');
     if (!/^(image\/jpeg|image\/png|application\/pdf)$/.test(mime)) throw new Error('Bukti harus foto (JPG/PNG) atau PDF');
@@ -2154,15 +2168,394 @@ function hPotFw(d, w) {
     fw.bukti = f.getId(); fw.mime = mime;
   } else if (q.fw && q.fw.mime) fw.mime = q.fw.mime;
   q.fw = fw;
-  hCatat(w, per.id, 'Honor ' + q.nama + ' diteruskan ke ' + ((q.akhir && q.akhir.nama) || '') + ' tanggal ' + tgl + (fw.bukti ? ' (ada bukti)' : ''), '', 'Rp' + nom);
+  hCatat(w, per.id, 'Honor ' + q.nama + ' diteruskan ke ' + hAkhirNama(q) + ' tanggal ' + tgl + (fw.bukti ? ' (ada bukti)' : '') + lbl, '', 'Rp' + nom);
   hSimpanPer(per); return per;
+}
+
+/* ===================== Bukti penerusan dari HP dan Telegram (2 Des 2026) =====================
+   Tujuan: bukti transfer yang ada di HP masuk ke baris yang benar di Setelah Payroll tanpa dipindah ke komputer.
+   Dua jalur memakai satu mesin simpan (hFwKerja):
+   1) Halaman HP "Bukti Penerusan" (bukti.html): akses lewat kunci sambung (bukan kata sandi admin). Kunci hanya bisa
+      melihat daftar penerusan ringkas (tanpa NIK, rekening hanya 4 angka terakhir) dan menandai atau membatalkan.
+   2) Bot Telegram: foto bukti dibaca (OCR Drive), dicocokkan ke baris, lalu disimpan (atau ditanyakan bila ragu). */
+
+/* ---------- pembantu: baris honor diteruskan ---------- */
+function hKetBersih(t) { return String(t == null ? '' : t).replace(/\s*\[pengganti:[^\]]*\]\s*$/i, '').trim(); }
+function hKetPeng(t) { var m = String(t == null ? '' : t).match(/\[pengganti:\s*([^\]]*)\]\s*$/i); return m ? m[1].trim() : ''; }
+function hIsTer(p) {
+  if (p.tipe) return p.tipe === 'teruskan';
+  return /^(diteruskan|ditransfer)/i.test(p.jenis || '') && /rekening|ganti/i.test(hKetBersih(p.ket));
+}
+function hAkhirNama(p) {
+  if (p.akhir && p.akhir.nama) return String(p.akhir.nama);
+  var peng = p.tipe === 'teruskan' ? (!!(p.akhir && p.akhir.peng) || /pengganti/i.test(p.jenis || '')) : (/ganti/i.test(p.ket || '') || !!hKetPeng(p.ket));
+  if (peng) {
+    var a = hKetPeng(p.ket);
+    if (!a) { var m = hKetBersih(p.ket).match(/pengganti(?:\s+sementara)?\s*\(([^)]+)\)/i); a = m ? m[1].trim() : ''; }
+    if (a) return a;
+  }
+  return String(p.nama || '');
+}
+function hTglIni(detik) { return Utilities.formatDate(detik ? new Date(detik * 1000) : new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
+var HP_PROP = 'PANTAU_HP', HP_PAKAI = 'PANTAU_HP_PAKAI', HP_MAKS = 5;
+var HP_ABJAD = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+/* ---------- akses HP: kode sambung dan kunci ---------- */
+function hpAcak(n, abjad) {
+  var hex = '', s = '';
+  while (hex.length < 2 * n) hex += Utilities.getUuid().replace(/-/g, '');
+  for (var i = 0; i < n; i++) s += abjad.charAt(parseInt(hex.substr(i * 2, 2), 16) % abjad.length);
+  return s;
+}
+function hpAkses() {
+  try { var l = JSON.parse(PropertiesService.getScriptProperties().getProperty(HP_PROP) || '[]'); return Array.isArray(l) ? l : []; } catch (x) { return []; }
+}
+function hpSimpanAkses(l) { PropertiesService.getScriptProperties().setProperty(HP_PROP, JSON.stringify(l)); }
+function hpBacaPakai() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(HP_PAKAI) || '{}') || {}; } catch (x) { return {}; } }
+/** Kode sambung 8 huruf/angka, berlaku 10 menit, sekali pakai. jenis: 'hp' atau 'tg'. */
+function hpKodeBaru(jenis) {
+  var kode = hpAcak(8, HP_ABJAD);
+  CacheService.getScriptCache().put('sambung_' + kode, jenis, 600);
+  return kode;
+}
+function hpPakaiKode(kode, jenis) {
+  var c = CacheService.getScriptCache(), gl = parseInt(c.get('sambung_gagal') || '0', 10) || 0;
+  if (gl >= 10) { Utilities.sleep(1200); throw new Error('Terlalu banyak percobaan. Tunggu 10 menit lalu minta kode baru di Pantau.'); }
+  kode = String(kode || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var v = kode.length === 8 ? c.get('sambung_' + kode) : null;
+  if (!v || v !== jenis) { c.put('sambung_gagal', String(gl + 1), 600); Utilities.sleep(800); throw new Error('Kode salah atau sudah kedaluwarsa. Minta kode baru di Pantau.'); }
+  c.remove('sambung_' + kode);
+}
+/** Tukar kode sambung dengan kunci akses HP (kunci hanya dikirim sekali; server menyimpan sidiknya saja). */
+function hpTukar(kode, nama) {
+  var kunci = LockService.getScriptLock(); kunci.waitLock(15000);
+  try {
+    if (hpAkses().length >= HP_MAKS) throw new Error('Sudah ada ' + HP_MAKS + ' HP tersambung. Putuskan salah satu di Pantau dulu.');
+    hpPakaiKode(kode, 'hp');
+    var l = hpAkses(), k = hpAcak(64, '0123456789abcdef'), id = hpAcak(6, HP_ABJAD);
+    l.push({ id: id, h: hashSandi('hp|' + k), nama: hTeks(nama, 30) || 'HP', buat: Date.now() });
+    hpSimpanAkses(l);
+    return { ok: true, k: k, id: id };
+  } finally { try { kunci.releaseLock(); } catch (x) {} }
+}
+/** Periksa kunci akses HP. Hasil {u, peran, id} atau null. Waktu pakai terakhir dicatat di properti terpisah (tidak menimpa daftar akses). */
+function hpMasuk(k) {
+  k = String(k || '');
+  if (!/^[0-9a-f]{64}$/.test(k)) { Utilities.sleep(800); return null; }
+  var h = hashSandi('hp|' + k), l = hpAkses();
+  for (var i = 0; i < l.length; i++) {
+    if (l[i].h === h) {
+      try { var pk = hpBacaPakai(); if (!pk[l[i].id] || Date.now() - pk[l[i].id] > 600000) { pk[l[i].id] = Date.now(); PropertiesService.getScriptProperties().setProperty(HP_PAKAI, JSON.stringify(pk)); } } catch (x) {}
+      return { u: 'HP ' + l[i].nama, peran: 'hp', id: l[i].id };
+    }
+  }
+  Utilities.sleep(800); return null;
+}
+function hpInfo() {
+  var pk = hpBacaPakai();
+  return hpAkses().map(function (x) { return { id: x.id, nama: x.nama, buat: x.buat, pakai: pk[x.id] || 0 }; });
+}
+/** Daftar penerusan ringkas untuk HP: hanya periode yang daftar transfernya sudah diserahkan, paling banyak 3 periode terbaru. Tanpa NIK, rekening 4 angka terakhir. */
+function hpDaftar() {
+  var out = [], idx = hIndeks().slice(0, 6);
+  for (var i = 0; i < idx.length && out.length < 3; i++) {
+    var per; try { per = hBacaPer(idx[i].id); } catch (er) { continue; }
+    var st = per.st || {}; if (!st.serah && !st.selesai) continue;
+    var rows = (per.potongan || []).filter(hIsTer); if (!rows.length) continue;
+    out.push({ id: per.id, label: per.label, rows: rows.map(function (q) {
+      var r = (per.penerima || []).filter(function (x) { return x.k === q.k; })[0] || {}, a = q.akhir || {};
+      return { pid: q.id, nama: q.nama, pos: r.pos || '', jenis: r.jenis || '', akhir: hAkhirNama(q), bank: a.bank || '', no4: String(a.no || '').slice(-4), nom: q.nom,
+               fw: q.fw ? { tgl: q.fw.tgl, bukti: !!q.fw.bukti, src: q.fw.src || 'komputer' } : null };
+    }) });
+  }
+  return out;
+}
+function hpGet(p) {
+  var op = String(p.op || '');
+  if (op === 'tukar') return hpTukar(p.kode, p.nama);
+  var w = hpMasuk(p.k);
+  if (!w) return { ok: false, login: false, pesan: 'Akses HP tidak berlaku. Sambungkan lagi dari Pantau (Honor, HP dan Telegram).' };
+  if (op === 'daftar') return { ok: true, nama: w.u, pers: hpDaftar(), hari: hTglIni() };
+  return { ok: false, pesan: 'Perintah tidak dikenal' };
+}
+function hpPost(d) {
+  var w = hpMasuk(d.k);
+  if (!w) throw new Error('Akses HP tidak berlaku. Sambungkan lagi dari Pantau (Honor, HP dan Telegram).');
+  var op = String(d.op || '');
+  if (op === 'simpan') { d.batal = 0; hFwKerja(d, w, 'hp'); }
+  else if (op === 'batal') { d.batal = 1; hFwKerja(d, w, 'hp'); }
+  else throw new Error('Perintah tidak dikenal');
+  return simpanHasil({ ok: true, pers: hpDaftar() }, 'a');
+}
+
+/* ---------- Telegram: pembaca bukti (OCR), pencocokan, balasan ---------- */
+function tgProp(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
+function tgSetProp(k, v) { var p = PropertiesService.getScriptProperties(); if (v === '' || v == null) p.deleteProperty(k); else p.setProperty(k, String(v)); }
+/** Panggil Bot API. Kunci bot tidak boleh ikut ke pesan galat. */
+function tgPanggil(metode, muatan, kunciBot) {
+  var tok = kunciBot || tgProp('TG_TOKEN');
+  if (!tok) throw new Error('Kunci bot belum diisi di Pantau');
+  var res, j = null;
+  try {
+    res = UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/' + metode, { method: 'post', contentType: 'application/json', payload: JSON.stringify(muatan || {}), muteHttpExceptions: true });
+    try { j = JSON.parse(res.getContentText()); } catch (x) { j = null; }
+  } catch (er) { throw new Error('Telegram tidak terhubung: ' + String(er.message || er).split(tok).join('***')); }
+  if (!j || !j.ok) throw new Error('Telegram: ' + String((j && j.description) || 'tidak menjawab').split(tok).join('***'));
+  return j.result;
+}
+function tgUnduh(fileId) {
+  var tok = tgProp('TG_TOKEN'), fi = tgPanggil('getFile', { file_id: fileId });
+  if (!fi || !fi.file_path) throw new Error('Foto tidak bisa diambil dari Telegram');
+  var res;
+  try { res = UrlFetchApp.fetch('https://api.telegram.org/file/bot' + tok + '/' + fi.file_path, { muteHttpExceptions: true }); }
+  catch (er) { throw new Error('Foto tidak bisa diunduh: ' + String(er.message || er).split(tok).join('***')); }
+  if (res.getResponseCode() !== 200) throw new Error('Foto tidak bisa diunduh dari Telegram');
+  return res.getBlob();
+}
+/** Baca tulisan pada gambar memakai OCR Google Drive: gambar diubah sementara menjadi dokumen lalu dihapus. Perlu layanan Drive API (Layanan di Apps Script). */
+function tgBaca(blob) {
+  if (typeof Drive === 'undefined') throw new Error('Layanan Drive API belum ditambahkan di Apps Script (menu Layanan, tambah Drive API).');
+  var id = '';
+  try {
+    var f;
+    if (Drive.Files && typeof Drive.Files.create === 'function') f = Drive.Files.create({ name: 'bukti-sementara', mimeType: 'application/vnd.google-apps.document' }, blob, { ocrLanguage: 'id' });
+    else f = Drive.Files.insert({ title: 'bukti-sementara' }, blob, { ocr: true, ocrLanguage: 'id' });
+    id = f.id;
+    return DocumentApp.openById(id).getBody().getText();
+  } finally { if (id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (x) {} } }
+}
+function tgNorm(s) { return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim(); }
+function tgAngka(teks) {
+  var a = [], m, re = /(\d{1,3}(?:[.,]\d{3})+|\d{4,})/g, t = String(teks == null ? '' : teks);
+  while ((m = re.exec(t))) { var n = parseInt(m[1].replace(/[.,]/g, ''), 10); if (n > 0) a.push(n); }
+  return a;
+}
+function tgJarak1(a, b) {   // true bila selisih paling banyak 1 huruf (ganti, tambah, atau kurang)
+  if (a === b) return true; var la = a.length, lb = b.length; if (Math.abs(la - lb) > 1) return false;
+  var i = 0, j = 0, beda = 0;
+  while (i < la && j < lb) {
+    if (a.charAt(i) === b.charAt(j)) { i++; j++; continue; }
+    if (++beda > 1) return false;
+    if (la === lb) { i++; j++; } else if (la > lb) i++; else j++;
+  }
+  return beda + (la - i) + (lb - j) <= 1;
+}
+/** Skor nama 0..1: bagian nama (minimal 3 huruf) yang ditemukan sebagai kata utuh di teks bukti (boleh beda 1 huruf bila panjang 5+). */
+function tgSkorNama(nama, kata) {
+  var tok = tgNorm(nama).split(' ').filter(function (x) { return x.length >= 3; });
+  if (!tok.length) return 0;
+  var ada = 0;
+  tok.forEach(function (t) { for (var i = 0; i < kata.length; i++) { var w = kata[i]; if (w === t || (t.length >= 5 && w.length >= 5 && tgJarak1(t, w))) { ada++; return; } } });
+  return ada / tok.length;
+}
+var TG_BLN = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MEI: 5, MAY: 5, JUN: 6, JUL: 7, AGU: 8, AGT: 8, AUG: 8, SEP: 9, OKT: 10, OCT: 10, NOV: 11, DES: 12, DEC: 12 };
+/** Tanggal pada bukti (mis. "28 Nov 2026") bila masuk akal (tidak di masa depan, tidak lebih dari 90 hari lalu), selain itu ''. */
+function tgTanggal(teks, hari) {
+  var m = /(\d{1,2})\s*(JAN|FEB|MAR|APR|MEI|MAY|JUN|JUL|AGU|AGT|AUG|SEP|OKT|OCT|NOV|DES|DEC)[A-Z]*\.?\s*(20\d\d)/.exec(String(teks || '').toUpperCase());
+  if (!m) return '';
+  var d = parseInt(m[1], 10), b = TG_BLN[m[2]], y = parseInt(m[3], 10);
+  if (!(d >= 1 && d <= 31)) return '';
+  var iso = y + '-' + (b < 10 ? '0' : '') + b + '-' + (d < 10 ? '0' : '') + d;
+  var t = new Date(iso + 'T00:00:00Z').getTime(), h = new Date(hari + 'T00:00:00Z').getTime();
+  if (isNaN(t) || t > h || h - t > 90 * 86400000) return '';
+  return iso;
+}
+/** Semua baris honor diteruskan yang menunggu bukti, dari periode yang daftar transfernya sudah diserahkan. */
+function tgKandidat() {
+  var out = [], idx = hIndeks().slice(0, 6);
+  idx.forEach(function (x) {
+    var per; try { per = hBacaPer(x.id); } catch (er) { return; }
+    var st = per.st || {}; if (!st.serah && !st.selesai) return;
+    (per.potongan || []).forEach(function (q) { if (hIsTer(q) && !q.fw) out.push({ per: per.id, label: per.label, pid: q.id, nama: q.nama, akhir: hAkhirNama(q), nom: q.nom }); });
+  });
+  return out;
+}
+/** Cocokkan teks bukti dengan baris yang menunggu. status: 'pasti' (satu baris, jumlah dan nama cocok), 'ragu' (beberapa pilihan), 'tidak'. */
+function tgCocokkan(teks, kand) {
+  var kata = tgNorm(teks).split(' '), angka = tgAngka(teks);
+  var l = kand.map(function (k) { return { k: k, nomOk: angka.indexOf(k.nom) >= 0, skor: tgSkorNama(k.akhir, kata) }; });
+  var layak = l.filter(function (x) { return x.skor >= 0.5 || (x.nomOk && x.skor > 0); });
+  if (!layak.length) { var nm = l.filter(function (x) { return x.nomOk; }); if (nm.length && nm.length <= 2) layak = nm; }
+  layak.sort(function (a, b) { return (b.nomOk - a.nomOk) || (b.skor - a.skor); });
+  var kuat = layak.filter(function (x) { return x.nomOk && x.skor === 1; });
+  if (kuat.length === 1) return { status: 'pasti', daftar: [kuat[0].k] };
+  if (!layak.length) return { status: 'tidak', daftar: [] };
+  return { status: 'ragu', daftar: layak.slice(0, 4).map(function (x) { return x.k; }) };
+}
+function tgRp(n) { return 'Rp' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function tgKirim(chat, teks, balasKe, tombol) {
+  var m = { chat_id: chat, text: String(teks).slice(0, 3500), allow_sending_without_reply: true };
+  if (balasKe) m.reply_to_message_id = balasKe;
+  if (tombol && tombol.length) m.reply_markup = { inline_keyboard: tombol };
+  return tgPanggil('sendMessage', m);
+}
+function tgUbah(chat, msgId, teks, tombol) {
+  var m = { chat_id: chat, message_id: msgId, text: String(teks).slice(0, 3500), reply_markup: { inline_keyboard: tombol || [] } };
+  try { tgPanggil('editMessageText', m); } catch (x) { tgKirim(chat, teks, 0, tombol); }
+}
+function tgGalat(er) { try { CacheService.getScriptCache().put('tg_galat', Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM HH:mm') + ' ' + String(er && er.message || er).slice(0, 200), 86400); } catch (x) {} }
+/** Simpan satu bukti Telegram ke satu baris lewat mesin bersama. Dipanggil di luar doPost, jadi antrean tulis dan kunci diurus di sini. */
+function tgSimpanBaris(kand, blob, tgl) {
+  var kunci = LockService.getScriptLock(); kunci.waitLock(30000);
+  try {
+    ANTRI = {}; ANTRI_URUT = [];
+    var d = { per: kand.per, pid: kand.pid, tgl: tgl, nom: kand.nom, ket: '', bukti: Utilities.base64Encode(blob.getBytes()), mime: blob.getContentType() || 'image/jpeg' };
+    try { hFwKerja(d, { u: 'Telegram', peran: 'tg' }, 'telegram'); kirimAntri(); }
+    catch (er) { batalAntri(); throw er; }
+  } finally { try { kunci.releaseLock(); } catch (x) {} }
+}
+function tgBatalBaris(per, pid) {
+  var kunci = LockService.getScriptLock(); kunci.waitLock(30000);
+  try {
+    ANTRI = {}; ANTRI_URUT = [];
+    try { hFwKerja({ per: per, pid: pid, batal: 1 }, { u: 'Telegram', peran: 'tg' }, 'telegram'); kirimAntri(); }
+    catch (er) { batalAntri(); throw er; }
+  } finally { try { kunci.releaseLock(); } catch (x) {} }
+}
+function tgKonteks(chat, mid) { try { return JSON.parse(CacheService.getScriptCache().get('tg_k_' + chat + '_' + mid) || 'null'); } catch (x) { return null; } }
+function tgSimpanKonteks(chat, mid, o) { CacheService.getScriptCache().put('tg_k_' + chat + '_' + mid, JSON.stringify(o), 21600); }
+function tgRingkasBaris(k) { return k.nama + ' (untuk ' + k.akhir + '), ' + tgRp(k.nom) + ', ' + k.label; }
+var TG_BANTUAN = 'Kirim foto bukti transfer (dari SeaBank: Bagikan, lalu pilih bot ini). Saya baca nama dan jumlahnya, lalu mencocokkan dengan honor yang menunggu bukti.\n\n/sisa: daftar yang belum ada bukti\n/coba: lihat atau ubah mode coba (/coba mati, /coba hidup)';
+function tgFoto(m, f) {
+  var chat = String(m.chat.id), mid = m.message_id;
+  if (f.size && f.size > 3 * 1048576) { tgKirim(chat, 'Foto terlalu besar. Kirim sebagai foto biasa (jangan sebagai berkas), maksimal 3 MB.', mid); return; }
+  var kand = tgKandidat();
+  if (!kand.length) { tgKirim(chat, 'Tidak ada honor yang menunggu bukti. Pastikan daftar transfer sudah ditandai diserahkan ke bendahara di Pantau.', mid); return; }
+  var blob = tgUnduh(f.file_id), mime = f.mime || 'image/jpeg';
+  blob.setContentType(mime);
+  var teks = tgBaca(blob), hari = hTglIni(), tgl = tgTanggal(teks, hari) || hTglIni(m.date);
+  var h = tgCocokkan(teks, kand), coba = tgProp('TG_COBA') !== '0';
+  tgSimpanKonteks(chat, mid, { fid: f.file_id, mime: mime, tgl: tgl, c: h.daftar.map(function (k) { return [k.per, k.pid, k.nom]; }) });
+  if (h.status === 'tidak') { tgKirim(chat, 'Tidak cocok dengan honor mana pun yang menunggu bukti. Foto tidak disimpan. Periksa jumlah dan nama penerima, lalu kirim foto yang lebih jelas atau pakai halaman Bukti Penerusan di HP.', mid); return; }
+  if (h.status === 'pasti') {
+    var k = h.daftar[0];
+    if (coba) { tgKirim(chat, 'MODE COBA (belum disimpan). Bukti ini cocok dengan: ' + tgRingkasBaris(k) + ', tanggal ' + tgl + '.\nBila sudah yakin bot benar, kirim /coba mati.', mid); return; }
+    tgSimpanBaris(k, blob, tgl);
+    var kc = { per: k.per, pid: k.pid }; CacheService.getScriptCache().put('tg_s_' + chat + '_' + mid, JSON.stringify(kc), 21600);
+    tgKirim(chat, 'Tersimpan: ' + tgRingkasBaris(k) + ', tanggal ' + tgl + '. Sisa yang belum ada bukti: ' + (kand.length - 1) + '.', mid, [[{ text: 'Batalkan', callback_data: 'x:' + mid }]]);
+    return;
+  }
+  var baris = h.daftar.map(function (k, i) { return (i + 1) + '. ' + tgRingkasBaris(k); }).join('\n');
+  if (coba) { tgKirim(chat, 'MODE COBA (belum disimpan). Saya ragu, calon baris:\n' + baris, mid); return; }
+  var tb = h.daftar.map(function (k, i) { return [{ text: (i + 1) + '. ' + k.nama + ' > ' + k.akhir, callback_data: 'p:' + mid + ':' + i }]; });
+  tb.push([{ text: 'Bukan salah satunya', callback_data: 'n:' + mid }]);
+  tgKirim(chat, 'Saya ragu. Bukti ini untuk baris yang mana?\n' + baris, mid, tb);
+}
+function tgTombol(cq) {
+  var admin = tgProp('TG_ADMIN'), dari = cq.from && String(cq.from.id);
+  try { tgPanggil('answerCallbackQuery', { callback_query_id: cq.id }); } catch (x) {}
+  if (!admin || dari !== admin || !cq.message) return;
+  var chat = String(cq.message.chat.id), edit = cq.message.message_id, p = String(cq.data || '').split(':');
+  if (p[0] === 'x') {
+    var s; try { s = JSON.parse(CacheService.getScriptCache().get('tg_s_' + chat + '_' + p[1]) || 'null'); } catch (x2) { s = null; }
+    if (!s) { tgUbah(chat, edit, 'Pilihan ini sudah kedaluwarsa. Batalkan lewat Pantau.', []); return; }
+    tgBatalBaris(s.per, s.pid); tgUbah(chat, edit, 'Dibatalkan. Bukti dihapus dan baris kembali ke "Belum diteruskan".', []); return;
+  }
+  var ctx = tgKonteks(chat, p[1]);
+  if (!ctx) { tgUbah(chat, edit, 'Pilihan ini sudah kedaluwarsa. Kirim fotonya lagi.', []); return; }
+  if (p[0] === 'n') { tgUbah(chat, edit, 'Baik, foto tidak disimpan.', []); return; }
+  if (p[0] === 'p') {
+    var c = ctx.c[parseInt(p[2], 10)]; if (!c) return;
+    var kand = tgKandidat().filter(function (k) { return k.per === c[0] && k.pid === c[1]; })[0];
+    if (!kand) { tgUbah(chat, edit, 'Baris itu sudah tidak menunggu bukti (mungkin sudah ditandai).', []); return; }
+    var blob = tgUnduh(ctx.fid); blob.setContentType(ctx.mime || 'image/jpeg');
+    tgSimpanBaris(kand, blob, ctx.tgl);
+    CacheService.getScriptCache().put('tg_s_' + chat + '_' + p[1], JSON.stringify({ per: kand.per, pid: kand.pid }), 21600);
+    tgUbah(chat, edit, 'Tersimpan: ' + tgRingkasBaris(kand) + ', tanggal ' + ctx.tgl + '.', [[{ text: 'Batalkan', callback_data: 'x:' + p[1] }]]);
+  }
+}
+function tgSisa(chat) {
+  var k = tgKandidat();
+  tgKirim(chat, k.length ? 'Belum ada bukti (' + k.length + '):\n' + k.map(function (x, i) { return (i + 1) + '. ' + tgRingkasBaris(x); }).join('\n') : 'Semua honor yang diteruskan sudah ada buktinya.');
+}
+function tgSambung(chat, dari, kode, from) {
+  try { hpPakaiKode(kode, 'tg'); } catch (er) { tgKirim(chat, String(er.message || er)); return; }
+  tgSetProp('TG_ADMIN', dari); tgSetProp('TG_ADMIN_NAMA', hTeks((from && (from.first_name || from.username)) || '', 40));
+  tgKirim(chat, 'Tersambung. Mulai sekarang hanya akun ini yang saya layani.\n\nSaya masih dalam MODE COBA: setiap foto saya baca dan saya beri tahu cocok dengan baris mana, tetapi belum disimpan. Setelah beberapa kali terbukti benar, kirim /coba mati.\n\n' + TG_BANTUAN);
+}
+function tgProses(u) {
+  var c = CacheService.getScriptCache(), uid = String(u.update_id || '');
+  var kunci = LockService.getScriptLock(); kunci.waitLock(30000);
+  try { if (!uid || c.get('tg_u_' + uid)) return; c.put('tg_u_' + uid, '1', 21600); } finally { try { kunci.releaseLock(); } catch (x) {} }
+  if (u.callback_query) { tgTombol(u.callback_query); return; }
+  var m = u.message; if (!m || !m.chat || m.chat.type !== 'private' || !m.from) return;
+  var chat = String(m.chat.id), dari = String(m.from.id), teks = String(m.text || '').trim(), admin = tgProp('TG_ADMIN');
+  var sm = /^\/(?:start|sambung)(?:@\w+)?\s+([A-Za-z0-9]{8})\s*$/.exec(teks);
+  if (sm) { tgSambung(chat, dari, sm[1], m.from); return; }
+  if (!admin || dari !== admin) return;   // orang lain: diabaikan tanpa jawaban
+  if (/^\/sisa\b/.test(teks)) { tgSisa(chat); return; }
+  var cb = /^\/coba(?:@\w+)?\s*(mati|hidup)?\s*$/i.exec(teks);
+  if (cb) {
+    if (cb[1]) { tgSetProp('TG_COBA', /mati/i.test(cb[1]) ? '0' : '1'); }
+    tgKirim(chat, tgProp('TG_COBA') !== '0' ? 'Mode coba HIDUP: bukti dibaca dan dicocokkan, tetapi belum disimpan.' : 'Mode coba MATI: bukti yang cocok langsung disimpan (ada tombol Batalkan).'); return;
+  }
+  if (/^\/(bantuan|help|start)\b/.test(teks)) { tgKirim(chat, TG_BANTUAN); return; }
+  var f = null;
+  if (m.photo && m.photo.length) { var ft = m.photo[m.photo.length - 1]; f = { file_id: ft.file_id, size: ft.file_size || 0, mime: 'image/jpeg' }; }
+  else if (m.document && /^image\/(jpeg|png)$/.test(m.document.mime_type || '')) f = { file_id: m.document.file_id, size: m.document.file_size || 0, mime: m.document.mime_type };
+  if (!f) { tgKirim(chat, TG_BANTUAN, m.message_id); return; }
+  tgFoto(m, f);
+}
+/** Pintu masuk Telegram (dipanggil dari doPost sebelum apa pun). Selalu menjawab "OK" supaya Telegram tidak mengulang kiriman; galat dicatat dan diberitahukan ke pemilik bot. */
+function tgTerima(e) {
+  MODE_TES = false; TES_AKHIR = false; AS_USER = ''; ID_AKTIF = ''; TOKEN_BALAS = ''; T_MULAI = 0; T_KUNCI = 0; VIA_F = false; ANTRI = null; ANTRI_URUT = [];
+  var ok = HtmlService.createHtmlOutput('OK'), rhs = tgProp('TG_RAHASIA');
+  if (!rhs || String(e.parameter && e.parameter.tg || '') !== rhs) return ok;
+  var u = null, chat = '';
+  try {
+    u = JSON.parse(e.postData.contents);
+    chat = String((u.message && u.message.chat && u.message.chat.id) || (u.callback_query && u.callback_query.message && u.callback_query.message.chat.id) || '');
+    tgProses(u);
+  } catch (er) {
+    tgGalat(er);
+    try { if (chat && chat === tgProp('TG_ADMIN')) tgKirim(chat, 'Galat: ' + String(er.message || er).slice(0, 300) + '\nKirim fotonya lagi, atau pakai halaman Bukti Penerusan di HP.'); } catch (x) {}
+  }
+  return ok;
+}
+
+/* ---------- pengaturan dari Pantau (admin utama) ---------- */
+function tgInfo() {
+  return { token: !!tgProp('TG_TOKEN'), bot: tgProp('TG_BOT'), tersambung: !!tgProp('TG_ADMIN'), nama: tgProp('TG_ADMIN_NAMA'), coba: tgProp('TG_COBA') !== '0', galat: (function () { try { return CacheService.getScriptCache().get('tg_galat') || ''; } catch (x) { return ''; } })() };
+}
+function tgSimpanKunci(tok) {
+  tok = String(tok || '').trim();
+  if (!/^\d{6,12}:[A-Za-z0-9_-]{30,60}$/.test(tok)) throw new Error('Kunci bot tidak sesuai bentuknya. Salin utuh dari BotFather.');
+  var me = tgPanggil('getMe', {}, tok);
+  tgSetProp('TG_TOKEN', tok); tgSetProp('TG_BOT', me.username || '');
+  tgSetProp('TG_RAHASIA', hpAcak(32, 'abcdefghijklmnopqrstuvwxyz0123456789'));   // kunci baru = kata rahasia alamat baru, pasang ulang bot
+  tgSetProp('TG_ADMIN', ''); tgSetProp('TG_ADMIN_NAMA', ''); tgSetProp('TG_COBA', '1');
+  return { bot: me.username || '' };
+}
+function tgAlamat(urlKlien) {
+  var u = String(urlKlien || '');
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u)) u = ScriptApp.getService().getUrl();
+  if (!/\/exec$/.test(u)) throw new Error('Alamat aplikasi belum bisa dipastikan. Terapkan (Deploy) versi baru di Apps Script lalu coba lagi.');
+  return u + '?tg=' + tgProp('TG_RAHASIA');
+}
+function tgPasang(urlKlien) {
+  if (!tgProp('TG_TOKEN')) throw new Error('Isi kunci bot dulu');
+  tgPanggil('setWebhook', { url: tgAlamat(urlKlien), max_connections: 1, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
+  return { ok: true };
+}
+function tgCek(urlKlien) {
+  if (!tgProp('TG_TOKEN')) return { ada: false };
+  var wi = tgPanggil('getWebhookInfo', {}), harus = tgAlamat(urlKlien), host = '';
+  try { host = String(wi.url || '').split('/')[2] || ''; } catch (x) {}
+  return { ada: true, terpasang: !!wi.url, cocok: wi.url === harus, host: host, tertunda: wi.pending_update_count || 0, galatTerakhir: String(wi.last_error_message || '').slice(0, 200) };
+}
+
+/** Jalankan SEKALI dari editor Apps Script (pilih izinkanBotTelegram, lalu Jalankan) untuk memberi izin membaca tulisan pada gambar bukti. */
+function izinkanBotTelegram() {
+  if (typeof Drive === 'undefined') throw new Error('Tambahkan layanan Drive API dulu (menu Layanan di sisi kiri, tombol +, pilih Drive API).');
+  var dok = DocumentApp.create('tes-izin-bot'); DriveApp.getFileById(dok.getId()).setTrashed(true);
+  Logger.log('Izin sudah diberikan. Layanan Drive API versi ' + (Drive.Files && typeof Drive.Files.create === 'function' ? 'v3' : 'v2') + ' siap dipakai.');
 }
 
 /* ---------- pintu masuk ---------- */
 function honorGet(p) {
   var w = hUtama(p.u, p.p), op = String(p.op || 'muat');
   if (op === 'muat') {
-    var cfg = hCfg(), out = { ok: true, hv: 2, cfg: cfg, daftar: hIndeks(), rek: hRekDb(), tujuan: hBaca('honor-tujuan.json', []) || [], sk: bacaPengaturan(PANTAU_USER, true).sk || {} };
+    var cfg = hCfg(), out = { ok: true, hv: 3, cfg: cfg, daftar: hIndeks(), rek: hRekDb(), tujuan: hBaca('honor-tujuan.json', []) || [], sk: bacaPengaturan(PANTAU_USER, true).sk || {} };
     try { out.calon = hCalon(cfg); } catch (x) { out.calon = []; out.calonPesan = String(x.message || x); }
     if (p.per) { try { out.per = hBacaPer(p.per); } catch (x) { out.per = null; } }
     else if (out.daftar.length) { try { out.per = hBacaPer(out.daftar[0].id); } catch (x) { out.per = null; } }
@@ -2197,6 +2590,8 @@ function honorGet(p) {
     var fb = DriveApp.getFileById(qb.fw.bukti);
     return { ok: true, mime: qb.fw.mime || fb.getMimeType(), b64: Utilities.base64Encode(fb.getBlob().getBytes()) };
   }
+  if (op === 'hpinfo') return { ok: true, hp: hpInfo(), tg: tgInfo() };
+  if (op === 'tgcek') { try { return { ok: true, cek: tgCek(p.url) }; } catch (er) { return { ok: false, pesan: String(er.message || er) }; } }
   if (op === 'sk') {
     var s = (bacaPengaturan(PANTAU_USER, true).sk || {})[String(p.jenis || '')];
     if (!s || !s.id) return { ok: false, pesan: 'SK ' + p.jenis + ' belum diunggah' };
@@ -2221,6 +2616,13 @@ function honorPost(d) {
   else if (op === 'ambilrek') r.per = hAmbilRek(d, w);
   else if (op === 'pot') r.per = hPot(d, w);
   else if (op === 'potfw') r.per = hPotFw(d, w);
+  else if (op === 'hpkode') { r.kode = hpKodeBaru('hp'); r.hp = hpInfo(); }
+  else if (op === 'hpcabut') { hpSimpanAkses(hpAkses().filter(function (x) { return x.id !== String(d.hid || ''); })); hCatat(w, '', 'Putuskan akses HP', '', ''); r.hp = hpInfo(); }
+  else if (op === 'tgkunci') { tgSimpanKunci(d.kunci); hCatat(w, '', 'Kunci bot Telegram diisi (pasang ulang bot)', '', ''); r.tg = tgInfo(); }
+  else if (op === 'tgkode') { if (!tgProp('TG_TOKEN')) throw new Error('Isi kunci bot dulu'); r.kode = hpKodeBaru('tg'); r.bot = tgProp('TG_BOT'); r.tg = tgInfo(); }
+  else if (op === 'tgpasang') { tgPasang(d.url); hCatat(w, '', 'Bot Telegram dipasang', '', ''); r.tg = tgInfo(); }
+  else if (op === 'tgcoba') { tgSetProp('TG_COBA', d.hidup ? '1' : '0'); hCatat(w, '', 'Mode coba bot Telegram ' + (d.hidup ? 'hidup' : 'mati'), '', ''); r.tg = tgInfo(); }
+  else if (op === 'tgputus') { tgSetProp('TG_ADMIN', ''); tgSetProp('TG_ADMIN_NAMA', ''); hCatat(w, '', 'Akun Telegram diputus', '', ''); r.tg = tgInfo(); }
   else throw new Error('Perintah honor tidak dikenal');
   r.daftar = hIndeks();
   return simpanHasil(r, 'a');
