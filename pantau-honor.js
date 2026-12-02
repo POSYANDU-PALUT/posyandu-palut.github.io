@@ -471,7 +471,7 @@ function vSetelah() {
   var pr = {}; T.forEach(function (p) { pr[p.ke.nama + ', ' + bankRapi(p.ke.bank) + ' ' + p.ke.no] = 1; });
   h += '<div class="kp4"><div class="kp"><span>Honor yang diteruskan</span><b>' + T.length + ' kader</b><small>' + rp(jm(T)) + ' masuk ke rekening perantara</small></div><div class="kp"><span>Sudah diteruskan</span><b style="color:var(--g)">' + sd.length + ' dari ' + T.length + '</b><small>' + rp(jm(sd)) + '</small></div><div class="kp"><span>Belum diteruskan</span><b style="color:' + (bl.length ? 'var(--a)' : 'inherit') + '">' + bl.length + '</b><small>' + rp(jm(bl)) + '</small></div></div>';
   if (!buka) h += '<div class="info">' + ic('alert') + '<span>Penandaan dibuka setelah daftar transfer ditandai sudah diserahkan ke bendahara. Saat ini semua baris menunggu pembayaran.</span></div>';
-  h += '<section class="cd tblc"><div class="hd"><div><h2>Penerusan honor setelah payroll</h2><p class="mu sm">Honor ini masuk ke rekening perantara (' + e(Object.keys(pr).join('; ')) + '). Tandai setiap baris setelah uangnya Anda teruskan.</p></div></div>' +
+  h += '<section class="cd tblc"><div class="hd"><div><h2>Penerusan honor setelah payroll</h2><p class="mu sm">Honor ini masuk ke rekening perantara (' + e(Object.keys(pr).join('; ')) + '). Tandai setiap baris setelah uangnya Anda teruskan.</p></div>' + (buka ? '<div class="sp"></div><button class="bt out sm" type="button" data-hx="pdfbf">' + ic('dl') + ' Unduh PDF bukti</button>' : '') + '</div>' +
     '<div class="tw"><table class="tbl"><thead><tr><th>Kader di SK</th><th>Alasan</th><th>Penerima akhir</th><th class="n">Honor</th><th>Status</th><th></th></tr></thead><tbody>' + T.map(function (p) {
       var r = rOf(p.k), a = akhirOf(p, r), sendiri = !pengTer(p) && sama(a.nama, r.nama || p.nama);
       var stt = !buka ? '<span class="pl">Menunggu pembayaran</span>' : p.fw ? '<span class="pl g">Sudah diteruskan</span><br><small class="mu">' + e(tglIso(p.fw.tgl)) + ' · ' + (p.fw.bukti ? 'bukti ada' : 'tanpa bukti') + srcTeks(p.fw) + '</small>' : '<span class="pl a">Belum diteruskan</span>';
@@ -1425,6 +1425,132 @@ function pdfTransfer(doc, L, F) {
   K.teks('Kader tanpa nomor rekening: ' + tanpa + ' orang (baris abu-abu) - mohon arahan bendahara.', M, y - 16, { s: 8 });
   K.teks('Palu, ' + tglId(), M, y - 30, { s: 8 });
 }
+/* ---------- PDF bukti penerusan honor: halaman 1 ringkasan, lalu 2 foto bukti per halaman ---------- */
+function tglPendek(t) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(t || '')); return m ? (+m[3]) + ' ' + BLN[+m[2] - 1].slice(0, 3) + ' ' + m[1] : String(t || ''); }
+function lewatTeks(f) { return !f ? '' : f.src === 'hp' ? 'HP' : f.src === 'telegram' ? 'Telegram' : 'Komputer'; }
+function bytesDariB64(b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+function ambilBuktiSatu(pid, ulang) {
+  return ambil('bukti', { per: H.per.id, pid: pid }).then(function (x) { if (!x || !x.b64) throw new Error('Bukti kosong'); return bytesDariB64(x.b64); })
+    .catch(function (er) { if (ulang > 0) return ambilBuktiSatu(pid, ulang - 1); throw er; });
+}
+/* Foto diambil dari Drive satu per satu (tiga sekaligus). Satu yang gagal tidak menggagalkan PDF. */
+function ambilBuktiSemua(daftar, prog) {
+  var n = 0, i = 0, tot = daftar.length;
+  if (prog) prog(0, tot);
+  function jalan() {
+    if (i >= tot) return Promise.resolve();
+    var x = daftar[i++];
+    return ambilBuktiSatu(x.p.id, 1).then(function (u) { x.bytes = u; }, function (er) { x.gagal = (er && er.message) || 'tidak bisa diambil'; })
+      .then(function () { n++; if (prog) prog(n, tot); return jalan(); });
+  }
+  var w = []; for (var k = 0; k < Math.min(3, tot); k++) w.push(jalan());
+  return Promise.all(w);
+}
+function sematBukti(doc, L, u) {
+  if (u[0] === 0xFF && u[1] === 0xD8) return doc.embedJpg(u).then(function (g) { return { g: g, w: g.width, h: g.height }; });
+  if (u[0] === 0x89 && u[1] === 0x50) return doc.embedPng(u).then(function (g) { return { g: g, w: g.width, h: g.height }; });
+  if (u[0] === 0x25 && u[1] === 0x50 && u[2] === 0x44 && u[3] === 0x46) {
+    return L.PDFDocument.load(u, { ignoreEncryption: true, updateMetadata: false }).then(function (s) {
+      var n = s.getPageCount(); return doc.embedPage(s.getPage(0)).then(function (ep) { return { g: ep, w: ep.width, h: ep.height, hal: n, pdf: true }; });
+    });
+  }
+  return Promise.reject(new Error('Jenis bukti tidak dikenal'));
+}
+function pdfBukti(doc, L, F, prog) {
+  var A = kp(), sx = A[0] / 595.28, sy = A[1] / 841.89, K = Kanvas(L, doc, F, A), M = 32 * sx, tw = A[0] - 2 * M, BELUM = [1, .92, .92];
+  var rOf = function (k) { return H.per.penerima.filter(function (x) { return x.k === k; })[0] || {}; };
+  var it = terList().map(function (p, i) { var r = rOf(p.k); return { p: p, a: akhirOf(p, r), f: p.fw || null, no: i + 1 }; });
+  var foto = it.filter(function (x) { return x.f && x.f.bukti; });
+  return ambilBuktiSemua(foto, prog).then(function () {
+    return foto.reduce(function (pr, x) {
+      return pr.then(function () {
+        if (!x.bytes) return;
+        return sematBukti(doc, L, x.bytes).then(function (s) { x.s = s; }, function (er) { x.gagal = (er && er.message) || 'bukti tidak terbaca'; }).then(function () { x.bytes = null; });
+      });
+    }, Promise.resolve());
+  }).then(function () {
+    var kol = [['NO', 20], ['KADER DI SK', 112], ['PENERIMA AKHIR', 126], ['HONOR', 52], ['DITERUSKAN', 66], ['LEWAT', 52], ['BUKTI', 58]];
+    var tot0 = kol.reduce(function (s, k) { return s + k[1]; }, 0); kol.forEach(function (k) { k[1] = k[1] / tot0 * tw; });
+    var X = [M]; kol.forEach(function (k) { X.push(X[X.length - 1] + k[1]); });
+    var rowH = 14 * sy, hdrH = 22 * sy, bawah = 46 * sy, yAwal = A[1] - 40 - 52 * sy, yLanjut = A[1] - 40, ekor = rowH + 74 * sy;
+    /* bagi baris ke halaman ringkasan; baris terakhir selalu satu halaman dengan jumlahnya */
+    var hal = [[]], y = yAwal - hdrH;
+    it.forEach(function (x, i) {
+      var perlu = rowH + (i === it.length - 1 ? ekor : 0);
+      if (y - perlu < bawah && hal[hal.length - 1].length) { hal.push([]); y = yLanjut - hdrH; }
+      hal[hal.length - 1].push(x); y -= rowH;
+    });
+    var nSum = hal.length;
+    foto.forEach(function (x, j) { x.hal = nSum + 1 + Math.floor(j / 2); });
+    var pr = {}; it.forEach(function (x) { pr[(x.p.ke.nama || '').toUpperCase() + ', ' + bankRapi(x.p.ke.bank) + ' ' + x.p.ke.no] = 1; });
+    var jmH = it.reduce(function (s, x) { return s + x.p.nom; }, 0), sudah = it.filter(function (x) { return x.f; }), jmF = sudah.reduce(function (s, x) { return s + x.f.nom; }, 0);
+    var beda = sudah.filter(function (x) { return x.f.nom !== x.p.nom; }).length, tanpa = sudah.length - foto.length, blm = it.length - sudah.length;
+    /* halaman ringkasan */
+    hal.forEach(function (baris, hi) {
+      K.baru();
+      if (hi === 0) {
+        K.teks('BUKTI PENERUSAN HONOR KADER MELALUI REKENING PERANTARA', A[0] / 2, K.y, { al: 'c', b: true, s: 11 });
+        K.teks('KECAMATAN PALU UTARA - HONOR ' + bulanJudul() + ' ' + tahunPer(), A[0] / 2, K.y - 14, { al: 'c', b: true, s: 11 });
+        K.teks(rtPotongTeks('Rekening perantara: ' + Object.keys(pr).join('; '), F.r, 8.5, tw), M, K.y - 32, { s: 8.5 });
+      }
+      K.y = hi === 0 ? yAwal : yLanjut;
+      var y0 = K.y - hdrH; kol.forEach(function (k, i) { K.kotak(X[i], y0, k[1], hdrH, { isi: [.9, .9, .9] }); K.teks(k[0], X[i] + k[1] / 2, y0 + hdrH / 2 - 3, { al: 'c', b: true, s: 7.5 }); }); K.y = y0;
+      baris.forEach(function (x) {
+        var yy = K.y - rowH;
+        kol.forEach(function (k, i) { K.kotak(X[i], yy, k[1], rowH, x.f ? null : { isi: BELUM }); });
+        var buk = !x.f ? 'belum' : x.f.bukti ? 'hal. ' + x.hal : 'tanpa bukti';
+        var sel = [String(x.no), x.p.nama.toUpperCase(), x.a.nama || '-', ang(x.p.nom).replace(/,/g, '.'), x.f ? tglPendek(x.f.tgl) : 'belum', lewatTeks(x.f), buk];
+        sel.forEach(function (v, i) {
+          var al = i === 3 ? 'r' : (i === 0 || i === 4 || i === 6) ? 'c' : 'l', w = kol[i][1] - 6, tt = rtPotongTeks(v, F.r, 7.5, w);
+          K.teks(tt, al === 'r' ? X[i + 1] - 3 : al === 'c' ? X[i] + kol[i][1] / 2 : X[i] + 3, yy + 4 * sy, { al: al, s: 7.5 });
+        });
+        K.y = yy;
+      });
+      if (hi === nSum - 1) {
+        var yj = K.y - rowH;
+        K.kotak(X[0], yj, X[3] - X[0], rowH, { isi: [.94, .94, .94] });
+        kol.forEach(function (k, i) { if (i >= 3) K.kotak(X[i], yj, k[1], rowH, { isi: [.94, .94, .94] }); });
+        K.teks('JUMLAH (' + it.length + ' kader)', X[0] + 3, yj + 4 * sy, { b: true, s: 7.5 }); K.teks(ang(jmH).replace(/,/g, '.'), X[4] - 3, yj + 4 * sy, { al: 'r', b: true, s: 7.5 });
+        var yt = yj - 22 * sy;
+        K.teks('Sudah diteruskan: ' + sudah.length + ' dari ' + it.length + ' kader, ' + rp(jmF), M, yt, { b: true, s: 9 });
+        var hh = foto.length ? 'Foto bukti: ' + foto.length + ' (halaman ' + (nSum + 1) + ' sampai ' + (nSum + Math.ceil(foto.length / 2)) + ').' : 'Foto bukti: 0.';
+        K.teks(hh + ' Tanpa foto bukti: ' + tanpa + '. Belum diteruskan: ' + blm + '.', M, yt - 13 * sy, { s: 8.5 });
+        if (beda) K.teks('Nominal yang diteruskan berbeda dari honor pada ' + beda + ' baris (lihat keterangan di bawah foto).', M, yt - 26 * sy, { s: 8.5 });
+      }
+    });
+    /* halaman foto: dua bukti sejajar per halaman */
+    var gap = 16 * sx, cw = (tw - gap) / 2, capH = 62 * sy, capTop = A[1] - 44 * sy, imgTop = capTop - capH, boxH = imgTop - 40 * sy;
+    for (var j = 0; j < foto.length; j += 2) {
+      K.baru();
+      K.teks('Bukti penerusan honor - Honor ' + H.per.label, M, A[1] - 28 * sy, { s: 8.5 });
+      [0, 1].forEach(function (c) {
+        var x = foto[j + c]; if (!x) return;
+        var cx = M + c * (cw + gap), f = x.f;
+        var kap = [[x.no + '. ' + x.p.nama.toUpperCase(), true, 9.5], ['Diteruskan ke ' + (x.a.nama || '-'), false, 9], [rp(f.nom) + ' · ' + tglPendek(f.tgl) + ' · ' + lewatTeks(f), false, 9]];
+        if (f.ket) kap.push(['Catatan: ' + f.ket, false, 8]);
+        if (x.s && x.s.hal > 1) kap.push(['Berkas PDF ' + x.s.hal + ' halaman, hanya halaman 1 ditampilkan', false, 8]);
+        kap.forEach(function (l, q) { K.teks(rtPotongTeks(l[0], l[1] ? F.b : F.r, l[2], cw), cx, capTop - 9 - q * 11.5, { b: l[1], s: l[2] }); });
+        if (x.s) {
+          var sk = Math.min(cw / x.s.w, boxH / x.s.h), w = x.s.w * sk, h = x.s.h * sk, px = cx + (cw - w) / 2, py = imgTop - h;
+          if (x.s.pdf) K.pg.drawPage(x.s.g, { x: px, y: py, width: w, height: h }); else K.pg.drawImage(x.s.g, { x: px, y: py, width: w, height: h });
+          K.kotak(px, py, w, h);
+        } else {
+          var hb = Math.min(boxH, 150 * sy);
+          K.kotak(cx, imgTop - hb, cw, hb, { isi: [.93, .93, .93] });
+          K.teks('Bukti gagal diambil', cx + cw / 2, imgTop - hb / 2 + 4, { al: 'c', b: true, s: 10 });
+          K.teks(rtPotongTeks(String(x.gagal || 'coba unduh lagi'), F.r, 8, cw - 12), cx + cw / 2, imgTop - hb / 2 - 10, { al: 'c', s: 8 });
+        }
+      });
+    }
+    /* kaki halaman */
+    var n = doc.getPageCount();
+    doc.getPages().forEach(function (pg, i) {
+      var s2 = win('Hal. ' + (i + 1) + ' dari ' + n);
+      pg.drawText(win('Dibuat dari Pantau Posyandu, ' + tglId()), { x: M, y: 18 * sy, size: 8, font: F.r, color: L.rgb(0, 0, 0) });
+      pg.drawText(s2, { x: A[0] - M - F.r.widthOfTextAtSize(s2, 8), y: 18 * sy, size: 8, font: F.r, color: L.rgb(0, 0, 0) });
+    });
+  });
+}
 function pdfPenanda(doc, L, F, judul, isi) {
   var A4 = kp(), sx = A4[0] / 595.28, sy = A4[1] / 841.89, K = Kanvas(L, doc, F, A4); K.baru();
   K.kotak(60 * sx, 300 * sy, A4[0] - 120 * sx, 260 * sy, { isi: [.97, .97, .97] });
@@ -1527,10 +1653,11 @@ function unduhRtPdf(tombol) {
   });
 }
 function buatPdf(jenis) {
-  var t0 = performance.now(), sb = window.sibukTombol ? window.sibukTombol('Menyiapkan PDF…') : function () { }, dl = window.Dlg ? Dlg.sibuk('Menyusun PDF…') : function () { };
-  return buatPdf0(jenis).then(function (r) { if (window.perfCatat) perfCatat('Susun PDF honor: ' + jenis, t0, true); sb(); dl(); return r; }, function (er) { sb(); dl(); throw er; });
+  var t0 = performance.now(), sb = window.sibukTombol ? window.sibukTombol('Menyiapkan PDF…') : function () { }, dl = window.Dlg ? Dlg.sibuk('Menyusun PDF…', jenis === 'bf' ? { lama: true } : undefined) : function () { };
+  var prog = function (n, tot) { if (dl.persen && tot) dl.persen(Math.round(n * 100 / tot), 'Mengambil bukti ' + n + ' dari ' + tot + ' dari Drive'); };
+  return buatPdf0(jenis, prog).then(function (r) { if (window.perfCatat) perfCatat('Susun PDF honor: ' + jenis, t0, true); sb(); dl(); return r; }, function (er) { sb(); dl(); throw er; });
 }
-function buatPdf0(jenis) {
+function buatPdf0(jenis, prog) {
   return pdfLib().then(function (L) {
     return L.PDFDocument.create().then(function (doc) {
       return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold), doc.embedFont(L.StandardFonts.TimesRoman), doc.embedFont(L.StandardFonts.TimesRomanBold)]).then(function (f) {
@@ -1540,6 +1667,7 @@ function buatPdf0(jenis) {
         if (jenis === 'rk') { pdfRekap(doc, L, F); nama = 'Rekapitulasi Honor'; }
         if (jenis === 'kw') { pdfKwitansi(doc, L, F); nama = 'Kwitansi Honor'; }
         if (jenis === 'tf') { pdfTransfer(doc, L, F); nama = 'Daftar Transfer Honor'; }
+        if (jenis === 'bf') return pdfBukti(doc, L, F, prog).then(function () { return doc.save(); }).then(function (b) { return { b: b, nama: 'Bukti Penerusan Honor' }; });
         if (jenis !== 'berkas') return doc.save().then(function (b) { return { b: b, nama: nama }; });
         pdfKwitansi(doc, L, F); pdfRekap(doc, L, F);
         var t = total();
@@ -1563,7 +1691,7 @@ function buatPdf0(jenis) {
 }
 function unduhPdf(jenis, tombol) {
   if (!window.Kertas) return unduhPdf0(jenis, tombol);
-  var ket = { db: 'Daftar bayar.', rk: 'Rekapitulasi.', kw: 'Kwitansi.', tf: 'Daftar transfer (mendatar).', berkas: 'Halaman SK dan daftar bayar bertanda tangan tetap ukuran aslinya.' }[jenis] || '';
+  var ket = { db: 'Daftar bayar.', rk: 'Rekapitulasi.', kw: 'Kwitansi.', tf: 'Daftar transfer (mendatar).', bf: 'Bukti penerusan honor (dua foto per halaman).', berkas: 'Halaman SK dan daftar bayar bertanda tangan tetap ukuran aslinya.' }[jenis] || '';
   return Kertas.pilih(ket).then(function (k) { if (!k) return; KRT = k; return unduhPdf0(jenis, tombol); });
 }
 function unduhPdf0(jenis, tombol) {
@@ -1930,6 +2058,7 @@ function pasang(ct) {
         case 'pdfrk': return unduhPdf('rk', t);
         case 'pdfkw': return unduhPdf('kw', t);
         case 'pdftf': return unduhPdf('tf', t);
+        case 'pdfbf': return unduhPdf('bf', t);
         case 'pdfberkas': return unduhPdf('berkas', t);
         case 'gabung': return mGabung();
         case 'arsip': return muatArsip().then(function (A) { return A.dialog(); }).catch(function (er) { alert(er.message); });
