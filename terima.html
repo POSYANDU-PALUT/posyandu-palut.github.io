@@ -305,6 +305,67 @@ body.tm .hero .per{text-transform:none;letter-spacing:0;font-size:13px}
 body.tm .scan{letter-spacing:0}
 @media (prefers-reduced-motion:reduce){.bar i,body.tm .hero .bar i{transition:none}}
 @media (max-width:420px){body.tm .who svg.ic{display:none!important}body.tm .who{padding:0 12px}}
+
+/* ===== 20261203c: penyederhanaan tampilan (tanpa gradasi, kaca, garis berpendar; huruf 500-600) ===== */
+body.tm #login::before{top:0;left:0;right:0}
+#cam,.sheet{top:0;left:0;right:0;bottom:0}
+body.tm #cam .frame{height:min(68vw,320px)}
+body.tm .top{background:var(--nv8);box-shadow:none}
+body.tm .btn{background:var(--nv);box-shadow:none;font-weight:600}
+body.tm .btn:active{background:var(--nv8)}
+body.tm .btn.line{background:#fff;color:var(--nv);border:1.5px solid #cfc9ea}
+body.tm .btn.ghost{background:transparent;color:var(--nv);border:0;height:44px;box-shadow:none;font-weight:600}
+body.tm #login::before{background:linear-gradient(rgba(18,5,64,.45),rgba(18,5,64,.45)),url(kantor.jpg) center 30%/cover no-repeat}
+body.tm #login::after{display:none}
+body.tm .lbox{box-shadow:none}
+body.tm .lbox h1,body.tm .top .t b,body.tm .hero .per,body.tm h2,body.tm .sheet h3,body.tm .lmsum b,body.tm .hero .pl b,body.tm .scan,body.tm #cam .msg button,body.tm .wkt b{font-weight:600}
+body.tm .row b,body.tm .lmrow b,body.tm .chip,body.tm .seg button,body.tm .nav button,body.tm .kv b,body.tm .who,body.tm .fld label{font-weight:600}
+body.tm .okmark{font-weight:600}
+body.tm .hero{background:var(--nv8);box-shadow:none;border-radius:22px;padding:20px 18px 18px}
+body.tm .hero .big{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+body.tm .hero .big b{font-size:44px;line-height:1;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+body.tm .hero .big span{font-size:16px;color:#e4defb}
+body.tm .hero .pl{margin:8px 0 0;font-size:14px;color:#d6d0f5}
+body.tm .hero .bar i{background:var(--okb);box-shadow:none}
+body.tm .hero .bar{height:10px;margin:12px 0 16px}
+body.tm .hero .lihat{height:48px;background:rgba(255,255,255,.12);box-shadow:none;border:0;color:#fff}
+body.tm .hero .lihat.hidden{display:none}
+body.tm .scan{background:var(--kn);box-shadow:none;height:72px;font-size:17px}
+body.tm .scan:active{background:var(--kn2)}
+body.tm .scan svg.ic{width:48px;height:48px;padding:12px;border-radius:14px}
+body.tm .scan::after{content:"";width:12px;height:12px;border-right:3px solid var(--nv9);border-top:3px solid var(--nv9);transform:rotate(45deg);margin-left:auto;margin-right:6px;font-size:0;opacity:.8}
+body.tm #manual{margin-top:10px}
+body.tm #riw .row::before{display:none}
+body.tm .list .row{box-shadow:inset 5px 0 0 var(--okb),0 0 0 1px var(--ln)}
+body.tm #lst .row,body.tm #lst .row.g,body.tm #lst .row.y,body.tm #lst .row.r{box-shadow:0 0 0 1px var(--ln),inset 5px 0 0 #cfcbe0}
+body.tm #lst .row.g{box-shadow:0 0 0 1px var(--ln),inset 5px 0 0 var(--okb)}
+body.tm #lst .row.y{box-shadow:0 0 0 1px var(--ln),inset 5px 0 0 var(--wb)}
+body.tm #lst .row.r{box-shadow:0 0 0 1px var(--ln),inset 5px 0 0 var(--bb)}
+body.tm .filt{box-shadow:0 0 0 1px var(--ln)}
+body.tm .empty{box-shadow:0 0 0 1px var(--ln)}
+body.tm .seg button.on{box-shadow:none}
+body.tm #segS button{font-size:14px;padding:0 6px}
+body.tm .nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff;box-shadow:0 0 0 1px var(--ln),0 8px 20px -12px rgba(18,5,64,.35)}
+body.tm .nav button.on{box-shadow:none}
+body.tm .sheet{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(18,5,64,.55)}
+body.tm .sheet .box{box-shadow:none}
+body.tm .sheet .acts{background:#fff}
+body.tm .okmark{background:var(--okb);box-shadow:0 0 0 10px var(--oks);display:flex;align-items:center;justify-content:center;line-height:0;font-size:0}
+body.tm .okmark svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+body.tm .note::before{font-size:0;background-repeat:no-repeat;background-position:center;background-size:14px 14px}
+body.tm .note.ok::before{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+body.tm .note.w::before{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23120540' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 6v7M12 18h.01'/%3E%3C/svg%3E")}
+body.tm .note.b::before{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E")}
+body.tm #cam{background:#07051a}
+body.tm #cam .frame::after{display:none}
+body.tm #cam .bar2 button{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(18,5,64,.72);font-weight:600}
+body.tm #cam .msg{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(18,5,64,.82);font-weight:500;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+body.tm #cam .msg #camM{height:44px;background:transparent;color:#ffd95a;border:0;font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-top:0}
+body.tm .toast{box-shadow:none}
+body.tm .vtap{opacity:1;color:#5f5a74}
+body.tm .who .kel{display:inline}
+@media (max-width:420px){body.tm .who .kel{display:none}body.tm .top .t small{display:none}}
+@media (max-width:340px){body.tm .top .t{display:none}body.tm .filt{grid-template-columns:1fr}body.tm .lbox{padding:0 16px 16px}body.tm #login{padding-left:10px;padding-right:10px}body.tm .hero .big b{font-size:38px}body.tm .scan{font-size:15px}}
 </style>
 </head>
 <body class="tm">
@@ -326,7 +387,7 @@ body.tm .scan{letter-spacing:0}
     <div class="fld"><label for="lp">Kata sandi</label><input id="lp" type="password" autocomplete="current-password"></div>
     <div class="err" id="lerr" role="alert"></div>
     <button class="btn" id="lb" type="submit">Masuk</button>
-    <div data-ver class="vtap">Terima Posyandu · tampilan 20261203b</div>
+    <div data-ver class="vtap">Terima Posyandu · tampilan 20261203c</div>
     <p class="kredit">Developed by <b>Max Juniar Ratowo</b> · © 2026</p>
   </form>
 </section>
@@ -342,28 +403,26 @@ body.tm .scan{letter-spacing:0}
     <section id="vB">
       <div class="hero">
         <div class="per" id="perB"></div>
+        <div class="big"><b id="sB">0</b><span>laporan belum diterima</span></div>
         <div class="pl" id="plab"></div><div class="bar"><i id="bar" style="width:0"></i></div>
-        <div class="sum">
-          <div><b id="sT">0</b><small>Harus diterima</small></div>
-          <div class="ok"><b id="sS">0</b><small>Sudah diterima</small></div>
-          <div><b id="sB">0</b><small>Belum diterima</small></div>
-        </div>
+        <button class="btn lihat" id="lihatB" type="button">Lihat yang belum diterima</button>
       </div>
       <button class="btn scan" id="scan" type="button"><svg class="ic"><use href="#i-scan"/></svg>Scan QR laporan</button>
       <button class="btn line" id="manual" type="button" style="margin-top:10px">Terima tanpa QR</button>
       <h2>Riwayat penerimaan</h2>
       <div class="list" id="riw"></div>
       <p class="kredit">Developed by <b>Max Juniar Ratowo</b> · © 2026</p>
-      <div data-ver class="vtap" style="margin-bottom:90px">Terima Posyandu · tampilan 20261203b</div>
+      <div data-ver class="vtap" style="margin-bottom:90px">Terima Posyandu · tampilan 20261203c</div>
     </section>
 
     <section id="vR" class="hidden">
       <div class="filt">
-        <div class="fld full"><label for="fPer">Bulan laporan</label><select id="fPer"></select></div>
+        <div class="fld"><label for="fPer">Bulan laporan</label><select id="fPer"></select></div>
         <div class="fld"><label for="fKel">Kelurahan</label><select id="fKel"><option value="">Semua kelurahan</option></select></div>
-        <div class="fld"><label for="fSt">Status</label><select id="fSt"><option value="">Semua status</option><option value="s">Sudah diterima</option><option value="b">Belum diterima</option></select></div>
+        <select id="fSt" class="hidden" aria-hidden="true" tabindex="-1"><option value=""></option><option value="s"></option><option value="b"></option></select>
         <div class="fld full"><label for="fQ">Cari nama Posyandu</label><input id="fQ" type="search" placeholder="Ketik nama Posyandu"></div>
       </div>
+      <div class="seg" id="segS"><button data-s="" class="on" type="button">Semua</button><button data-s="b" type="button">Belum</button><button data-s="s" type="button">Sudah</button></div>
       <div class="seg" id="seg"><button data-j="" class="on" type="button">Semua</button><button data-j="Posyandu Balita" type="button">Balita</button><button data-j="Posyandu Lansia" type="button">Lansia</button></div>
       <div class="count" id="cnt"></div>
       <div class="list" id="lst"></div>
@@ -379,8 +438,8 @@ body.tm .scan{letter-spacing:0}
 <div id="cam" class="hidden">
   <video id="vid" playsinline muted></video>
   <div class="frame"></div>
-  <div class="bar2"><button id="camX" type="button">Tutup</button><button id="camT" type="button" class="hidden">Senter</button><button id="camF" type="button">Dari foto</button></div>
-  <div class="msg" id="camMsg">Arahkan kamera ke QR di laporan atau lembar pengantar</div>
+  <div class="bar2"><button id="camX" type="button">Tutup</button><button id="camT" type="button" class="hidden">Lampu</button><button id="camF" type="button">Foto</button></div>
+  <div class="msg"><span id="camMsg">Arahkan kamera ke QR di laporan atau lembar pengantar</span><button id="camM" type="button">Tidak ada QR? Pilih Posyandu</button></div>
 </div>
 <input type="file" id="foto" accept="image/*" class="hidden">
 
@@ -527,7 +586,9 @@ function ringkas(r){var t=r.list.length,s=r.list.filter(function(x){return x.ter
 function tampilBeranda(){
   var r=REK[PER];if(!r)return;var g=ringkas(r);
   $('perB').innerHTML='Laporan bulan <b></b>';$('perB').querySelector('b').textContent=perNama(r.per);
-  $('sT').textContent=g.t;$('sS').textContent=g.s;$('sB').textContent=g.b;$('bar').style.width=(g.t?Math.round(g.s*100/g.t):0)+'%';$('plab').innerHTML='<b></b>';$('plab').firstChild.textContent=g.s+' dari '+g.t+' laporan sudah diterima ('+(g.t?Math.round(g.s*100/g.t):0)+'%)';
+  var pr=g.t?Math.round(g.s*100/g.t):0;
+  $('sB').textContent=g.b;$('bar').style.width=pr+'%';$('plab').textContent=g.s+' dari '+g.t+' sudah diterima \u00b7 '+pr+'%';
+  $('lihatB').classList.toggle('hidden',!g.b);
   var box=$('riw');box.textContent='';
   if(!r.riwayat.length){box.appendChild(el('div','empty','Belum ada laporan yang diterima lewat scan.'));return}
   r.riwayat.forEach(function(x){
@@ -563,12 +624,15 @@ function tampilRekap(){
     var b=el('button','row '+(x.terima?'g':x.dibuat?'y':'r')),m=el('div','m');b.type='button';m.appendChild(el('b',null,x.nama));
     m.appendChild(el('small',null,x.kel+' · '+x.jenis.replace('Posyandu ','')));
     m.appendChild(el('small',null,x.terima?('Diterima '+tglId(x.terima.tgl)+(x.terima.jam?' pukul '+x.terima.jam:'')+(x.terima.oleh?' oleh '+x.terima.oleh:'')+(x.terima.via==='manual'?' (dicatat manual)':x.terima.via==='tanpaqr'?' (tanpa QR)':'')):(x.dibuat?'Laporan digital sudah dibuat':'Laporan digital belum dibuat')));
-    b.appendChild(m);b.appendChild(el('span','chip '+(x.terima?'ok':x.dibuat?'y':'r'),x.terima?'Sudah diterima':'Belum diterima'));
+    b.appendChild(m);if(!st)b.appendChild(el('span','chip '+(x.terima?'ok':x.dibuat?'y':'r'),x.terima?'Sudah diterima':'Belum diterima'));
     b.addEventListener('click',function(){bukaBaris(x,per)});box.appendChild(b);
   });
 }
 ['fKel','fSt'].forEach(function(i){$(i).addEventListener('change',tampilRekap)});$('fQ').addEventListener('input',tampilRekap);
 $('fPer').addEventListener('change',function(){var k=this.value;PER=k;if(REK[k]){tampilBeranda();tampilRekap()}else{$('lst').textContent='';$('cnt').textContent='Memuat…';muatRekap(k)}});
+function setStatus(v){$('fSt').value=v;Array.prototype.forEach.call($('segS').children,function(x){x.classList.toggle('on',x.getAttribute('data-s')===v)});tampilRekap()}
+$('segS').addEventListener('click',function(ev){var b=ev.target.closest('button');if(b)setStatus(b.getAttribute('data-s'))});
+$('lihatB').addEventListener('click',function(){$('fKel').value='';$('fQ').value='';if($('fPer').value!==PER){$('fPer').value=PER}setStatus('b');document.querySelector('.nav button[data-v=R]').click()});
 $('seg').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;JNS=b.getAttribute('data-j');Array.prototype.forEach.call($('seg').children,function(x){x.classList.toggle('on',x===b)});tampilRekap()});
 Array.prototype.forEach.call(document.querySelectorAll('.nav button'),function(b){b.addEventListener('click',function(){
   var v=b.getAttribute('data-v');$('vB').classList.toggle('hidden',v!=='B');$('vR').classList.toggle('hidden',v!=='R');
@@ -582,10 +646,11 @@ function kv(rows){var k=el('div','kv');rows.forEach(function(r){var d=el('div');
 function tombol(txt,cls,fn){var b=el('button','btn'+(cls?' '+cls:''),txt);b.type='button';b.addEventListener('click',function(){fn(b)});return b}
 function muatTombol(b,t){b.disabled=true;b.textContent='';var s=el('span','spin');b.appendChild(s);b.appendChild(document.createTextNode(' '+t))}
 function infoTerima(t){return 'Sudah tercatat diterima pada '+tglId(t.tgl)+(t.jam?' pukul '+t.jam:'')+(t.oleh?' oleh '+t.oleh:'')+(t.via==='manual'?' (dicatat manual oleh admin kecamatan)':t.via==='tanpaqr'?' (tanpa QR'+(t.alasan?': '+t.alasan:'')+')':'')+'.'}
+function okTanda(){var d=el('div','okmark');d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';return d}
 function lembarLaporan(lap,hasil,sem,galat){
   SHEET_REF=lap;
   var d=el('div'),ada=!!lap.terima;
-  if(hasil==='baru'){d.appendChild(el('div','okmark','\u2713'));d.className='okc'}
+  if(hasil==='baru'){d.appendChild(okTanda());d.className='okc'}
   d.appendChild(el('h3',null,hasil==='baru'?(sem?'Laporan diterima':'Laporan berhasil diterima'):'Detail laporan'));
   d.appendChild(el('div','sub',hasil==='baru'?(sem?'Sedang disimpan ke database. Jangan tutup halaman sampai muncul "Tersimpan".':'Penerimaan sudah tersimpan di database.'):'Periksa dokumen fisik, lalu konfirmasi.'));
   d.appendChild(kv([['Posyandu',lap.pos],['Nama kader',lap.kader||'-'],['Kelurahan',lap.kel],['Jenis',lap.jenis.replace('Posyandu ','')],['Bulan laporan',lap.bln+' '+lap.thn],['Nomor',lap.nomor+(lap.versi>1?' (versi '+lap.versi+')':'')]]));
@@ -599,7 +664,7 @@ function lembarLaporan(lap,hasil,sem,galat){
     a.appendChild(tombol('Tutup','line',tutupSheet));
   }else{
     if(lap.pid){a.appendChild(tombol('Terima dan scan berikutnya','',function(){konfirmasiSatu(lap,true)}));a.appendChild(tombol('Terima saja','line',function(){konfirmasiSatu(lap)}))}
-    a.appendChild(tombol('Batal','line',tutupSheet));
+    a.appendChild(tombol('Batal','ghost',tutupSheet));
   }
   if(galat)d.appendChild(el('div','note b',galat));
   d.appendChild(a);sheet(d);
@@ -643,7 +708,7 @@ function bukaLembar(k){
 function tampilLembar(lm,k,hasil,info,sem,galat){
   SHEET_REF=lm;
   var d=el('div'),a=el('div','acts'),cek={};
-  if(hasil==='baru'){d.appendChild(el('div','okmark','\u2713'));d.className='okc'}
+  if(hasil==='baru'){d.appendChild(okTanda());d.className='okc'}
   d.appendChild(el('h3',null,hasil==='baru'?'Lembar pengantar diterima':'Lembar pengantar'));
   d.appendChild(el('div','sub',hasil==='baru'?(sem?'Sedang disimpan ke database. Jangan tutup halaman sampai muncul "Tersimpan".':'Penerimaan sudah tersimpan di database.'):'Cocokkan dengan laporan fisik yang diantar, lalu konfirmasi.'));
   var sm=el('div','lmsum');sm.appendChild(el('b',null,lm.kel+' · '+lm.bln+' '+lm.thn));sm.appendChild(document.createTextNode(lm.items.length+' laporan diantar, dibuat '+tglId(lm.tgl)+' pukul '+lm.jam+' oleh '+(lm.oleh||'-')));d.appendChild(sm);
@@ -708,7 +773,7 @@ function bukaBaris(x,per){
   var d=el('div');d.appendChild(el('h3',null,x.nama));d.appendChild(el('div','sub',x.kel+' · '+x.jenis.replace('Posyandu ','')+' · '+perNama(per)));
   var a=el('div','acts');
   if(x.terima){d.appendChild(el('div','note ok',infoTerima(x.terima)));a.appendChild(tombol('Koreksi: batalkan penerimaan','bad',function(){koreksi(per,x.pid,x.nama)}))}
-  else d.appendChild(el('div','note w',(x.dibuat?'Laporan digital sudah dibuat, tetapi laporan fisik belum diterima.':'Laporan digital belum dibuat.')+' Penerimaan dicatat dengan memindai QR di halaman terakhir laporan.'));
+  else d.appendChild(el('div','note w',(x.dibuat?'Laporan digital sudah dibuat, tetapi laporan fisik belum diterima.':'Laporan digital belum dibuat.')+' Penerimaan dicatat dengan memindai QR di halaman terakhir laporan, atau lewat Terima tanpa QR.'));
   if(!x.terima)a.insertBefore(tombol('Terima tanpa QR','',function(){tutupSheet();bukaManual([x.pid])}),a.firstChild);
   a.appendChild(tombol('Tutup','line',tutupSheet));d.appendChild(a);sheet(d);
 }
@@ -876,7 +941,7 @@ async function bukaKamera(){
   var trk=st.getVideoTracks()[0],kap={};try{kap=(trk&&trk.getCapabilities&&trk.getCapabilities())||{}}catch(e){}
   try{if(kap.focusMode&&kap.focusMode.indexOf('continuous')>=0)await trk.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
   var senter=false;
-  if(kap.torch){var bt=$('camT');bt.classList.remove('hidden');bt.textContent='Senter';bt.onclick=async function(){senter=!senter;try{await trk.applyConstraints({advanced:[{torch:senter}]});bt.textContent=senter?'Matikan senter':'Senter'}catch(e){senter=false}}}
+  if(kap.torch){var bt=$('camT');bt.classList.remove('hidden');bt.textContent='Lampu';bt.onclick=async function(){senter=!senter;try{await trk.applyConstraints({advanced:[{torch:senter}]});bt.textContent=senter?'Matikan lampu':'Lampu'}catch(e){senter=false}}}
   var v=$('vid');v.srcObject=STREAM;try{await v.play()}catch(e){}
   if(id!==CAMID)return;
   pesanKamera('Arahkan kamera ke QR di laporan atau lembar pengantar');
@@ -902,7 +967,7 @@ async function bukaKamera(){
         }
         biaya=performance.now()-a0;
         if(teks){var k=ambilKode(teks);if(k){tutupKamera();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}bukaKode(k);return}pesanKamera('QR ini bukan QR laporan Posyandu. Coba QR yang lain.')}
-        else if(!petunjuk&&Date.now()-t0>7000){petunjuk=true;pesanKamera('Belum terbaca. Pegang HP sekitar 15 sampai 25 cm dari QR, pastikan QR utuh di dalam bingkai dan tidak silau.'+(kap.torch?' Nyalakan Senter bila gelap.':''))}
+        else if(!petunjuk&&Date.now()-t0>7000){petunjuk=true;pesanKamera('Belum terbaca. Pegang HP sekitar 15 sampai 25 cm dari QR, pastikan QR utuh di dalam bingkai dan tidak silau.'+(kap.torch?' Nyalakan Lampu bila gelap.':''))}
       }
     }catch(e){}
     /* jeda menyesuaikan kecepatan HP: HP lambat tidak dibebani terus-menerus */
@@ -911,6 +976,7 @@ async function bukaKamera(){
 }
 $('scan').addEventListener('click',bukaKamera);
 $('camX').addEventListener('click',tutupKamera);
+$('camM').addEventListener('click',function(){tutupKamera();bukaManual()});
 $('camF').addEventListener('click',function(){$('foto').value='';$('foto').click()});
 $('foto').addEventListener('change',async function(){
   var f=this.files&&this.files[0];if(!f)return;pesanKamera('Membaca foto…');
@@ -953,7 +1019,7 @@ $('lt').addEventListener('input',function(){
   try{var s=localStorage.getItem(KUNCI_LS);if(s){CRED=JSON.parse(s);if(CRED&&CRED.u&&CRED.p){$('login').classList.add('hidden');$('app').classList.remove('hidden');mulai();return}CRED=null}}catch(e){CRED=null}
 })();
 </script>
-<script>if(window.PB)PB.mulai({app:'terima',v:'20261203b',tahan:function(){return CAMJALAN}});</script>
+<script>if(window.PB)PB.mulai({app:'terima',v:'20261203c',tahan:function(){return CAMJALAN}});</script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw-terima.js').then(function(){return navigator.serviceWorker.ready}).then(function(g){var l=[location.href,'terima.html','terima','pindah.js','kantor.jpg','jsQR.min.js','tes.js','logo.png','pembaruan.js','terima.webmanifest','icon-terima-192.png','icon-terima-512.png','apple-touch-icon-terima.png'];try{performance.getEntriesByType('resource').forEach(function(x){l.push(x.name)})}catch(e){}if(g.active)g.active.postMessage({simpan:l})}).catch(function(){})}catch(e){}})</script>
 </body>
 </html>
