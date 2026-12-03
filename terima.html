@@ -5,6 +5,7 @@
 <script src="pindah.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120540">
+<meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -366,6 +367,49 @@ body.tm .vtap{opacity:1;color:#5f5a74}
 body.tm .who .kel{display:inline}
 @media (max-width:420px){body.tm .who .kel{display:none}body.tm .top .t small{display:none}}
 @media (max-width:340px){body.tm .top .t{display:none}body.tm .filt{grid-template-columns:1fr}body.tm .lbox{padding:0 16px 16px}body.tm #login{padding-left:10px;padding-right:10px}body.tm .hero .big b{font-size:38px}body.tm .scan{font-size:15px}}
+
+/* ===== mode gelap (mengikuti pengaturan HP) ===== */
+@media (prefers-color-scheme:dark){
+  body.tm{color-scheme:dark;--bg:#0e0a22;--card:#1a1536;--tx:#eceaf7;--mu:#aeaacb;--ln:#322b5c;
+    --nv:#4a33c4;--nv2:#6a55e0;--nvs:#261f52;--nvs2:#3a3170;--g:#4a33c4;--g2:#3b27a8;--gs:#261f52;
+    --ok:#6fdca0;--oks:#12332a;--okb:#2fb36a;--warn:#f3cf6b;--warns:#3a2f0c;--bad:#ffa79d;--bads:#3d1a18;--bb:#e0483a}
+  body.tm .empty,body.tm .filt,body.tm .nav,body.tm .sheet .box,body.tm .btn.line{background:var(--card)}
+  body.tm .sheet .acts{background:var(--card)}
+  body.tm .fld input,body.tm .fld select,body.tm #fQ{background-color:#241f47;color:var(--tx)}
+  body.tm .fld input:focus,body.tm .fld select:focus{background-color:#2c2656;box-shadow:0 0 0 4px rgba(120,100,240,.3)}
+  body.tm .fld select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c2b6ff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+  body.tm #fQ{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23aeaacb' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")}
+  body.tm #lt{background:#201b42;border-color:#473f84}
+  body.tm .btn.line{color:#d7d0ff;border-color:#4a4285}
+  body.tm .seg{background:#241f47}
+  body.tm .seg button:not(.on){color:#c9c5e3}
+  body.tm .nav button:not(.on){color:#c9c5e3}
+  body.tm .sheet h3,body.tm .lmsum b,body.tm .wkt b{color:#fff}
+  body.tm .sheet{background:rgba(0,0,0,.62)}
+  body.tm .sheet .box::before{background:#463f7d}
+  body.tm .kv{background:#241f47}
+  body.tm .kv div{border-bottom-color:#322b5c}
+  body.tm .note.ok{color:#b8f0d3}
+  body.tm .note.w{color:#f6dd96}
+  body.tm .note.b{color:#ffc2bb}
+  body.tm .chip.ok{color:var(--ok)}
+  body.tm .lmsum{color:#d4cff0}
+  body.tm .sheet .lmrow{border-color:#3a3366}
+  body.tm .sheet .lmrow:has(input:checked:not(:disabled)){background:#241f47;border-color:#6a5bd0}
+  body.tm .sheet .lmrow.nx{background:#171332;box-shadow:inset 5px 0 0 #4a4285}
+  body.tm #lst .row{box-shadow:0 0 0 1px var(--ln),inset 5px 0 0 #4a4285}
+  body.tm #lst .row.g{box-shadow:0 0 0 1px var(--ln),inset 5px 0 0 var(--okb)}
+  body.tm #lst .row.y{box-shadow:0 0 0 1px var(--ln),inset 5px 0 0 var(--wb)}
+  body.tm #lst .row.r{box-shadow:0 0 0 1px var(--ln),inset 5px 0 0 var(--bb)}
+  body.tm .pa a{color:#c2b6ff}
+  body.tm .fld label,body.tm .filt .fld label{color:#c9c5e3}
+  body.tm .vtap{color:#aaa5c8}
+  body.tm .kredit b,body.tm #login .kredit b{color:#d2cef0}
+  body.tm .kredit,body #login .kredit{color:#aaa5c8}
+  body.tm .toast{background:#2a2358}
+  body.tm .okmark{box-shadow:0 0 0 10px var(--oks)}
+  body.tm .sheet h3:only-of-type+.sub:last-child::after{border-color:var(--nvs2);border-top-color:#a99bff}
+}
 </style>
 </head>
 <body class="tm">
@@ -387,7 +431,7 @@ body.tm .who .kel{display:inline}
     <div class="fld"><label for="lp">Kata sandi</label><input id="lp" type="password" autocomplete="current-password"></div>
     <div class="err" id="lerr" role="alert"></div>
     <button class="btn" id="lb" type="submit">Masuk</button>
-    <div data-ver class="vtap">Terima Posyandu · tampilan 20261203c</div>
+    <div data-ver class="vtap">Terima Posyandu · tampilan 20261203d</div>
     <p class="kredit">Developed by <b>Max Juniar Ratowo</b> · © 2026</p>
   </form>
 </section>
@@ -412,7 +456,7 @@ body.tm .who .kel{display:inline}
       <h2>Riwayat penerimaan</h2>
       <div class="list" id="riw"></div>
       <p class="kredit">Developed by <b>Max Juniar Ratowo</b> · © 2026</p>
-      <div data-ver class="vtap" style="margin-bottom:90px">Terima Posyandu · tampilan 20261203c</div>
+      <div data-ver class="vtap" style="margin-bottom:90px">Terima Posyandu · tampilan 20261203d</div>
     </section>
 
     <section id="vR" class="hidden">
@@ -1019,7 +1063,7 @@ $('lt').addEventListener('input',function(){
   try{var s=localStorage.getItem(KUNCI_LS);if(s){CRED=JSON.parse(s);if(CRED&&CRED.u&&CRED.p){$('login').classList.add('hidden');$('app').classList.remove('hidden');mulai();return}CRED=null}}catch(e){CRED=null}
 })();
 </script>
-<script>if(window.PB)PB.mulai({app:'terima',v:'20261203c',tahan:function(){return CAMJALAN}});</script>
+<script>if(window.PB)PB.mulai({app:'terima',v:'20261203d',tahan:function(){return CAMJALAN}});</script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw-terima.js').then(function(){return navigator.serviceWorker.ready}).then(function(g){var l=[location.href,'terima.html','terima','pindah.js','kantor.jpg','jsQR.min.js','tes.js','logo.png','pembaruan.js','terima.webmanifest','icon-terima-192.png','icon-terima-512.png','apple-touch-icon-terima.png'];try{performance.getEntriesByType('resource').forEach(function(x){l.push(x.name)})}catch(e){}if(g.active)g.active.postMessage({simpan:l})}).catch(function(){})}catch(e){}})</script>
 </body>
 </html>

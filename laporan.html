@@ -149,8 +149,8 @@ a.btn.wa{display:flex;align-items:center;justify-content:center;text-decoration:
 .pg.t2 .rule{margin:4px 0 8px}.pg.t2 .jd{margin:0 0 6px;font-size:14px}
 .pg.t2 table.kv td{padding:2px 0}.pg.t2 table.hk td,.pg.t2 table.hk th{padding:0 5px}
 .pg.t2 .sign{margin-top:10px}.pg.t2 .sign .nm{margin-top:38px}
-.pg .qrbox{position:absolute;right:30px;bottom:12px;display:flex;flex-direction:column;align-items:center;font-family:Arial,Helvetica,sans-serif;font-size:8px;letter-spacing:.2px;color:#222;line-height:1.1}.pg .qrbox img{display:block}.pg .qrbox span{margin-top:-1px}
-.pg.qrp.has-cat .cat{right:150px}.pg.qrp{padding-bottom:116px}.pg.qrp.t1{padding-bottom:112px}.pg.qrp.t2{padding-bottom:108px}
+.pg .qrbox{position:absolute;right:24px;bottom:10px;display:flex;flex-direction:column;align-items:center;font-family:Arial,Helvetica,sans-serif;font-size:8px;letter-spacing:.2px;color:#222;line-height:1.1}.pg .qrbox img{display:block}.pg .qrbox span{margin-top:-1px}
+.pg.qrp.has-cat .cat{right:190px}.pg.qrp.qrw{padding-bottom:140px}.pg.qrp.qrw.t1{padding-bottom:136px}.pg.qrp.qrw.t2{padding-bottom:132px}.pg.qrp{padding-bottom:116px}.pg.qrp.t1{padding-bottom:112px}.pg.qrp.t2{padding-bottom:108px}
 .export-host{position:absolute;left:-10000px;top:0;width:816px}
 .export-host .pg{box-shadow:none}
 .kop{position:relative;text-align:center;min-height:92px;padding:0 0 4px}
@@ -1492,10 +1492,10 @@ function qrBuat(teks, paksaMask) {
 
 function kodeBaru(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36)}
 function qrGambar(kode){
-  var url=new URL("terima.html",location.href).href+"?k="+kode,r=qrBuat(url),S=8,Z=2,N=(r.n+2*Z)*S,cv=document.createElement("canvas");
+  var url=new URL("terima.html",location.href).href+"?k="+kode,r=qrBuat(url),S=8,Z=4,N=(r.n+2*Z)*S,cv=document.createElement("canvas");
   cv.width=cv.height=N;var c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,N,N);c.fillStyle="#000";
   for(var y=0;y<r.n;y++)for(var x=0;x<r.n;x++)if(r.m[y][x])c.fillRect((x+Z)*S,(y+Z)*S,S,S);
-  return {src:cv.toDataURL("image/png"),w:(r.n+2*Z)*2};
+  return {src:cv.toDataURL("image/png"),w:(r.n+2*Z)*3};
 }
 function pagesHtml(kode){
   var kel=(S.kelurahan||"").toUpperCase(),pos=(S.posyandu||"").trim();
@@ -1531,7 +1531,7 @@ function pagesHtml(kode){
     }
   });
   var q=qrGambar(kode||"contoh00000000000"),li=out.length-1;
-  out[li]=out[li].replace('<section class="pg','<section class="pg qrp').replace(/<\/section>$/,'<div class="qrbox"><img src="'+q.src+'" alt="" style="width:'+q.w+'px;height:'+q.w+'px"><span>QR LAPORAN</span></div></section>');
+  out[li]=out[li].replace('<section class="pg','<section class="pg qrp'+(out.length===1?' qrw':'')).replace(/<\/section>$/,'<div class="qrbox"><img src="'+q.src+'" alt="" style="width:'+q.w+'px;height:'+q.w+'px"><span>QR LAPORAN</span></div></section>');
   return out.join("");
 }
 function fitLetter(root){
