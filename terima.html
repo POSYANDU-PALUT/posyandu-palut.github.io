@@ -78,6 +78,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);
 .kv{background:var(--bg);border-radius:14px;padding:4px 14px;margin-bottom:14px}.kv div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}.kv div:last-child{border-bottom:0}.kv span{flex:0 0 96px;color:var(--mu)}.kv b{font-weight:600;flex:1;word-break:break-word}
 .note{border-radius:14px;padding:12px 14px;font-size:14.5px;margin-bottom:14px}.note.ok{background:var(--gs);color:#0a5a28}.note.w{background:var(--warns);color:var(--warn)}.note.b{background:var(--bads);color:var(--bad)}
 .acts{display:grid;gap:10px}
+.mnf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mnf .fld{margin:0 0 10px}.mnf .full{grid-column:1/-1}
 .lmbox{border:1px solid var(--ln);border-radius:14px;margin-bottom:14px;overflow:hidden}.lmrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--ln);cursor:pointer;min-height:52px}.lmrow:last-child{border-bottom:0}.lmrow input{width:22px;height:22px;flex:none}.lmk{font-size:13px;color:var(--mu)}.lmk.x{color:var(--bad)}
 #cam{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column}
 #cam video{flex:1;width:100%;object-fit:cover;min-height:0}
@@ -101,6 +102,7 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);
 .lmsum{background:var(--gs);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.5;color:#14532d}.lmsum b{display:block;font-size:16px;color:#0a5b28}
 .pa{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:0 2px 8px;color:var(--mu)}.pa a{color:var(--g);font-weight:700;text-decoration:none}
 .sheet .lmbox{border:0;border-radius:0;overflow:visible;display:grid;gap:8px;margin-bottom:14px}
+.sheet .lmbox.mn{max-height:34vh;overflow:auto;-webkit-overflow-scrolling:touch;padding:2px}
 .sheet .lmrow{background:#fff;border:1px solid #cfe6d6;border-left:5px solid #2e9b57;border-radius:14px;padding:10px 12px}
 .sheet .lmrow.nx{border-left-color:#c9d2cd;border-color:var(--ln)}
 .sheet .lmrow input{accent-color:var(--g);width:24px;height:24px;flex:none}
@@ -324,7 +326,7 @@ body.tm .scan{letter-spacing:0}
     <div class="fld"><label for="lp">Kata sandi</label><input id="lp" type="password" autocomplete="current-password"></div>
     <div class="err" id="lerr" role="alert"></div>
     <button class="btn" id="lb" type="submit">Masuk</button>
-    <div data-ver class="vtap">Terima Posyandu · tampilan 20261117b</div>
+    <div data-ver class="vtap">Terima Posyandu · tampilan 20261203b</div>
     <p class="kredit">Developed by <b>Max Juniar Ratowo</b> · © 2026</p>
   </form>
 </section>
@@ -348,10 +350,11 @@ body.tm .scan{letter-spacing:0}
         </div>
       </div>
       <button class="btn scan" id="scan" type="button"><svg class="ic"><use href="#i-scan"/></svg>Scan QR laporan</button>
+      <button class="btn line" id="manual" type="button" style="margin-top:10px">Terima tanpa QR</button>
       <h2>Riwayat penerimaan</h2>
       <div class="list" id="riw"></div>
       <p class="kredit">Developed by <b>Max Juniar Ratowo</b> · © 2026</p>
-      <div data-ver class="vtap" style="margin-bottom:90px">Terima Posyandu · tampilan 20261117b</div>
+      <div data-ver class="vtap" style="margin-bottom:90px">Terima Posyandu · tampilan 20261203b</div>
     </section>
 
     <section id="vR" class="hidden">
@@ -499,7 +502,7 @@ function tandai(per,arr){
     r.list.forEach(function(x){if(x.pid===a.pid)x.terima=a.terima});
     var ada=r.riwayat.filter(function(y){return y.pos===a.pos&&y.kel===a.kel&&y.jenis===a.jenis&&y.per===per})[0];
     if(ada){ada.tgl=a.terima.tgl;ada.jam=a.terima.jam;ada.oleh=a.terima.oleh}
-    else r.riwayat.unshift({pos:a.pos,kel:a.kel,jenis:a.jenis,per:per,tgl:a.terima.tgl,jam:a.terima.jam,oleh:a.terima.oleh});
+    else r.riwayat.unshift({pos:a.pos,kel:a.kel,jenis:a.jenis,per:per,tgl:a.terima.tgl,jam:a.terima.jam,oleh:a.terima.oleh,via:a.terima.via});
   });
   try{tampilBeranda();tampilRekap()}catch(e){}
 }
@@ -530,7 +533,7 @@ function tampilBeranda(){
   r.riwayat.forEach(function(x){
     var b=el('div','row g'),m=el('div','m');m.appendChild(el('b',null,x.pos));
     m.appendChild(el('small',null,x.kel+' · '+x.jenis.replace('Posyandu ','')+(x.per&&x.per!==r.per?' · '+perNama(x.per):'')));
-    if(x.oleh)m.appendChild(el('small',null,'Diterima oleh '+x.oleh));
+    if(x.oleh)m.appendChild(el('small',null,'Diterima oleh '+x.oleh+(x.via==='tanpaqr'?' (tanpa QR)':'')));
     b.appendChild(m);var w=el('div','wkt');w.appendChild(el('b',null,x.jam||''));w.appendChild(document.createTextNode(tglPendek(x.tgl)));b.appendChild(w);box.appendChild(b);
   });
 }
@@ -559,7 +562,7 @@ function tampilRekap(){
   l.forEach(function(x){
     var b=el('button','row '+(x.terima?'g':x.dibuat?'y':'r')),m=el('div','m');b.type='button';m.appendChild(el('b',null,x.nama));
     m.appendChild(el('small',null,x.kel+' · '+x.jenis.replace('Posyandu ','')));
-    m.appendChild(el('small',null,x.terima?('Diterima '+tglId(x.terima.tgl)+(x.terima.jam?' pukul '+x.terima.jam:'')+(x.terima.oleh?' oleh '+x.terima.oleh:'')+(x.terima.via==='manual'?' (dicatat manual)':'')):(x.dibuat?'Laporan digital sudah dibuat':'Laporan digital belum dibuat')));
+    m.appendChild(el('small',null,x.terima?('Diterima '+tglId(x.terima.tgl)+(x.terima.jam?' pukul '+x.terima.jam:'')+(x.terima.oleh?' oleh '+x.terima.oleh:'')+(x.terima.via==='manual'?' (dicatat manual)':x.terima.via==='tanpaqr'?' (tanpa QR)':'')):(x.dibuat?'Laporan digital sudah dibuat':'Laporan digital belum dibuat')));
     b.appendChild(m);b.appendChild(el('span','chip '+(x.terima?'ok':x.dibuat?'y':'r'),x.terima?'Sudah diterima':'Belum diterima'));
     b.addEventListener('click',function(){bukaBaris(x,per)});box.appendChild(b);
   });
@@ -578,7 +581,7 @@ function sheet(isi){tutupSheet();var s=el('div','sheet'),b=el('div','box');b.app
 function kv(rows){var k=el('div','kv');rows.forEach(function(r){var d=el('div');d.appendChild(el('span',null,r[0]));d.appendChild(el('b',null,r[1]));k.appendChild(d)});return k}
 function tombol(txt,cls,fn){var b=el('button','btn'+(cls?' '+cls:''),txt);b.type='button';b.addEventListener('click',function(){fn(b)});return b}
 function muatTombol(b,t){b.disabled=true;b.textContent='';var s=el('span','spin');b.appendChild(s);b.appendChild(document.createTextNode(' '+t))}
-function infoTerima(t){return 'Sudah tercatat diterima pada '+tglId(t.tgl)+(t.jam?' pukul '+t.jam:'')+(t.oleh?' oleh '+t.oleh:'')+(t.via==='manual'?' (dicatat manual oleh admin kecamatan)':'')+'.'}
+function infoTerima(t){return 'Sudah tercatat diterima pada '+tglId(t.tgl)+(t.jam?' pukul '+t.jam:'')+(t.oleh?' oleh '+t.oleh:'')+(t.via==='manual'?' (dicatat manual oleh admin kecamatan)':t.via==='tanpaqr'?' (tanpa QR'+(t.alasan?': '+t.alasan:'')+')':'')+'.'}
 function lembarLaporan(lap,hasil,sem,galat){
   SHEET_REF=lap;
   var d=el('div'),ada=!!lap.terima;
@@ -595,16 +598,17 @@ function lembarLaporan(lap,hasil,sem,galat){
     if(!sem)a.appendChild(tombol('Koreksi: batalkan penerimaan','bad',function(){koreksi(lap.per,lap.pid,lap.pos)}));
     a.appendChild(tombol('Tutup','line',tutupSheet));
   }else{
-    if(lap.pid)a.appendChild(tombol('KONFIRMASI DITERIMA','',function(b){konfirmasiSatu(lap)}));
+    if(lap.pid){a.appendChild(tombol('Terima dan scan berikutnya','',function(){konfirmasiSatu(lap,true)}));a.appendChild(tombol('Terima saja','line',function(){konfirmasiSatu(lap)}))}
     a.appendChild(tombol('Batal','line',tutupSheet));
   }
   if(galat)d.appendChild(el('div','note b',galat));
   d.appendChild(a);sheet(d);
 }
-function konfirmasiSatu(lap){
+function konfirmasiSatu(lap,lanjut){
   var w=sekarangLokal(),tmp={};for(var k in lap)tmp[k]=lap[k];tmp.terima={tgl:w.tgl,jam:w.jam,oleh:NAMA};
   var per=lap.per||PER,sem=[{pid:lap.pid,pos:lap.pos,kel:lap.kel,jenis:lap.jenis,terima:tmp.terima}],pt=pitaSimpan('penerimaan '+lap.pos);
-  tandai(per,sem);lembarLaporan(tmp,'baru',true);TUNDA++;
+  tandai(per,sem);TUNDA++;
+  if(lanjut){SHEET_REF=null;tutupSheet();bukaKamera()}else lembarLaporan(tmp,'baru',true);
   tulis('tterima','terima',{k:lap.kode},function(r){return !!r.lap}).then(function(r){
     TUNDA--;if(pt)pt.ok();
     if(r.lap&&r.lap.terima)tandai(r.lap.per||per,[{pid:r.lap.pid,pos:r.lap.pos,kel:r.lap.kel,jenis:r.lap.jenis,terima:r.lap.terima}]);
@@ -705,6 +709,7 @@ function bukaBaris(x,per){
   var a=el('div','acts');
   if(x.terima){d.appendChild(el('div','note ok',infoTerima(x.terima)));a.appendChild(tombol('Koreksi: batalkan penerimaan','bad',function(){koreksi(per,x.pid,x.nama)}))}
   else d.appendChild(el('div','note w',(x.dibuat?'Laporan digital sudah dibuat, tetapi laporan fisik belum diterima.':'Laporan digital belum dibuat.')+' Penerimaan dicatat dengan memindai QR di halaman terakhir laporan.'));
+  if(!x.terima)a.insertBefore(tombol('Terima tanpa QR','',function(){tutupSheet();bukaManual([x.pid])}),a.firstChild);
   a.appendChild(tombol('Tutup','line',tutupSheet));d.appendChild(a);sheet(d);
 }
 function koreksiKirim(per,pid,nama,alasan){
@@ -723,8 +728,24 @@ function koreksi(per,pid,nama){
   }));
   a.appendChild(tombol('Kembali','line',tutupSheet));d.appendChild(a);sheet(d);
 }
+function lapDariRekap(k){
+  for(var p in REK){var r=REK[p],m=/^(\d{4})-(\d\d)$/.exec(r.per||'');if(!m)continue;
+    for(var i=0;i<r.list.length;i++){var x=r.list[i];
+      if(x.kd&&x.kd===k)return{nomor:x.nm,versi:x.versi,versiTerbaru:x.versi,pos:x.nama,kel:x.kel,jenis:x.jenis,kader:x.kr,bln:BULAN[+m[2]-1],thn:m[1],per:r.per,pid:x.pid,kode:k,terima:x.terima||null}}}
+  return null;
+}
 function bukaKode(k){
   if(/^L[A-Z0-9]{10}$/.test(k)){bukaLembar(k);return}
+  /* detail seketika dari rekap yang sudah ada di HP (kode laporan ikut dalam rekap); server memeriksa ulang di latar belakang */
+  var cepat=lapDariRekap(k);
+  if(cepat){
+    lembarLaporan(cepat,'cek');var ref=SHEET_REF;
+    api('tcari',{k:k}).then(function(r){
+      if(!r||r.ok!==true||!r.ada||SHEET_REF!==ref||!document.querySelector('.sheet'))return;
+      var l=r.lap;if(JSON.stringify([l.versi,l.versiTerbaru,!!l.terima,l.pid])!==JSON.stringify([cepat.versi,cepat.versiTerbaru,!!cepat.terima,cepat.pid]))lembarLaporan(l,'cek');
+    }).catch(function(){});
+    return;
+  }
   var d=el('div');d.appendChild(el('h3',null,'Memeriksa laporan…'));d.appendChild(el('div','sub','Mohon tunggu sebentar.'));sheet(d);
   api('tcari',{k:k}).then(function(r){
     if(!r||r.ok!==true)throw new Error((r&&r.pesan)||'Gagal memeriksa laporan');
@@ -732,6 +753,58 @@ function bukaKode(k){
     lembarLaporan(r.lap,'cek');
   }).catch(function(e){var n=el('div');n.appendChild(el('h3',null,'Belum berhasil'));n.appendChild(el('div','note b',e.message||'Gagal memeriksa laporan'));var a=el('div','acts');a.appendChild(tombol('Tutup','line',tutupSheet));n.appendChild(a);sheet(n)});
 }
+
+/* ---------- terima tanpa QR: laporan fisik yang diserahkan tanpa kode ---------- */
+function bukaManual(awal){
+  var per=PER,r=REK[per];if(!r){toast('Data belum dimuat, coba sebentar lagi');return}
+  var pilih={};(awal||[]).forEach(function(i){pilih[i]=true});
+  var d=el('div');d.appendChild(el('h3',null,'Terima tanpa QR'));
+  d.appendChild(el('div','sub','Untuk laporan fisik yang diserahkan tanpa QR. Centang Posyandu yang laporannya diterima. Bulan laporan: '+perNama(per)+'.'));
+  var f=el('div','mnf'),f1=el('div','fld'),sk=el('select'),f2=el('div','fld'),q=el('input');
+  f1.appendChild(el('label',null,'Kelurahan'));f1.appendChild(sk);f2.appendChild(el('label',null,'Cari nama'));q.type='search';q.placeholder='Nama Posyandu';f2.appendChild(q);
+  f.appendChild(f1);f.appendChild(f2);d.appendChild(f);
+  var kels={};r.list.forEach(function(x){if(!x.terima)kels[x.kel]=1});
+  var o0=el('option',null,'Semua kelurahan');o0.value='';sk.appendChild(o0);Object.keys(kels).sort().forEach(function(k){var o=el('option',null,k);o.value=k;sk.appendChild(o)});
+  var box=el('div','lmbox mn');d.appendChild(box);
+  var fa=el('div','fld'),ia=el('input');ia.type='text';ia.maxLength=120;ia.value='Laporan diserahkan tanpa QR';fa.appendChild(el('label',null,'Alasan (wajib)'));fa.appendChild(ia);d.appendChild(fa);
+  var er=el('div','err');d.appendChild(er);var a=el('div','acts'),ok=tombol('Catat diterima','',function(){});
+  function jml(){return Object.keys(pilih).length}
+  function ubah(){ok.textContent=jml()?'Catat diterima ('+jml()+' Posyandu)':'Catat diterima'}
+  function isi(){
+    box.textContent='';var kt=q.value.trim().toLowerCase(),n=0;
+    r.list.filter(function(x){return !x.terima&&(!sk.value||x.kel===sk.value)&&(!kt||x.nama.toLowerCase().indexOf(kt)>=0)}).sort(function(x,y){return x.kel<y.kel?-1:x.kel>y.kel?1:x.jenis<y.jenis?-1:x.jenis>y.jenis?1:x.nama<y.nama?-1:1}).forEach(function(x){
+      n++;var row=el('label','lmrow'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!pilih[x.pid];
+      cb.addEventListener('change',function(){if(cb.checked)pilih[x.pid]=1;else delete pilih[x.pid];ubah()});
+      var t=el('div');t.appendChild(el('b',null,x.nama+' · '+x.jenis.replace('Posyandu ','')));t.appendChild(el('div','lmk',x.kel+(x.dibuat?'':' · laporan digital belum dibuat')));
+      row.appendChild(cb);row.appendChild(t);box.appendChild(row);
+    });
+    if(!n)box.appendChild(el('div','empty','Tidak ada Posyandu yang belum diterima untuk pilihan ini.'));
+  }
+  sk.addEventListener('change',isi);q.addEventListener('input',isi);isi();ubah();
+  ok.addEventListener('click',function(){
+    var ids=Object.keys(pilih),al=ia.value.trim();
+    if(!ids.length){er.textContent='Centang minimal satu Posyandu';return}
+    if(al.length<3){er.textContent='Tulis alasan, misalnya: laporan diserahkan tanpa QR';return}
+    tutupSheet();manualKirim(per,ids,al);
+  });
+  a.appendChild(ok);a.appendChild(tombol('Batal','line',tutupSheet));d.appendChild(a);sheet(d);
+}
+function manualKirim(per,ids,alasan){
+  var r=REK[per],w=sekarangLokal(),sem=[];
+  if(r)r.list.forEach(function(x){if(ids.indexOf(x.pid)>=0&&!x.terima)sem.push({pid:x.pid,pos:x.nama,kel:x.kel,jenis:x.jenis,terima:{tgl:w.tgl,jam:w.jam,oleh:NAMA,via:'tanpaqr',alasan:alasan}})});
+  var pt=pitaSimpan(sem.length+' penerimaan tanpa QR');tandai(per,sem);TUNDA++;
+  tulis('tmanual','terimamanual',{per:per,ids:ids.join(','),alasan:alasan},function(x){return Array.isArray(x.hasil)}).then(function(x){
+    TUNDA--;if(pt)pt.ok();
+    var up=[];x.hasil.forEach(function(h){if(!h.terima)return;var it=r&&r.list.filter(function(y){return y.pid===h.pid})[0];if(it)up.push({pid:h.pid,pos:it.nama,kel:it.kel,jenis:it.jenis,terima:h.terima})});
+    if(up.length)tandai(per,up);
+    toast(x.baru+' laporan tercatat diterima'+(x.sudah&&x.sudah.length?'. Sudah tercatat sebelumnya: '+x.sudah.join(', '):''));
+    segarkan();
+  }).catch(function(e){
+    TUNDA--;urungTandai(per,sem);
+    pitaGagal(pt,'Gagal mencatat penerimaan tanpa QR'+(e&&e.message?': '+e.message:''),function(){manualKirim(per,ids,alasan)});
+  });
+}
+$('manual').addEventListener('click',function(){bukaManual()});
 
 /* ---------- pemindai QR ---------- */
 var STREAM=null,LOOP=0,DETEK=null,JSQR_P=null,CAMJALAN=false,CAMID=0,LANJUT=false,REKT=0;
@@ -880,7 +953,7 @@ $('lt').addEventListener('input',function(){
   try{var s=localStorage.getItem(KUNCI_LS);if(s){CRED=JSON.parse(s);if(CRED&&CRED.u&&CRED.p){$('login').classList.add('hidden');$('app').classList.remove('hidden');mulai();return}CRED=null}}catch(e){CRED=null}
 })();
 </script>
-<script>if(window.PB)PB.mulai({app:'terima',v:'20261203a',tahan:function(){return CAMJALAN}});</script>
+<script>if(window.PB)PB.mulai({app:'terima',v:'20261203b',tahan:function(){return CAMJALAN}});</script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw-terima.js').then(function(){return navigator.serviceWorker.ready}).then(function(g){var l=[location.href,'terima.html','terima','pindah.js','kantor.jpg','jsQR.min.js','tes.js','logo.png','pembaruan.js','terima.webmanifest','icon-terima-192.png','icon-terima-512.png','apple-touch-icon-terima.png'];try{performance.getEntriesByType('resource').forEach(function(x){l.push(x.name)})}catch(e){}if(g.active)g.active.postMessage({simpan:l})}).catch(function(){})}catch(e){}})</script>
 </body>
 </html>

@@ -323,7 +323,7 @@ function doGet(e) {
   }
   else if (p.aksi === 'tcari') { hasil = terimaCari(p); }
   else if (p.aksi === 'trekap') { hasil = terimaRekap(p); }
-  else if (p.aksi === 'tterima' || p.aksi === 'tbatal') { hasil = terimaGet(p); }
+  else if (p.aksi === 'tterima' || p.aksi === 'tbatal' || p.aksi === 'tmanual') { hasil = terimaGet(p); }
   else if (p.aksi === 'tlembar') { hasil = terimaLembarCari(p); }
   else if (p.aksi === 'tlterima') { hasil = terimaLembarGet(p); }
   else if (p.aksi === 'lembarkel') { hasil = lembarKelurahan(p); }
@@ -849,6 +849,7 @@ function doPost(e) {
       if (d.aksi === 'pejabat') { tag = 'a'; return simpanPejabat(d); }
       if (d.aksi === 'terima') { tag = 'a'; return terimaKonfirmasi(d); }
       if (d.aksi === 'terimabatal') { tag = 'a'; return terimaBatal(d); }
+      if (d.aksi === 'terimamanual') { tag = 'a'; return terimaManual(d); }
       if (d.aksi === 'sk') { tag = 'a'; return simpanSk(d, cache); }
       if (d.aksi === 'cadang') { tag = 'a'; return cadangSekarang(d); }
       if (d.aksi === 'pulih') { tag = 'a'; return pulihkanPos(d); }
@@ -894,7 +895,7 @@ function catat(d, cache) {
   var sh = lembar(), nb = nomorBaru(sh, v);
   sh.appendRow([nb.nomor, new Date(), v.thn, v.bln, v.kel, v.pos, v.jenis, bersih(d.tanggalKegiatan, 120),
                 bersih(d.kader, 900), nb.versi, '', '', bersih(d.hasilText, 800), 'PDF menunggu', String(d.id || '')]);
-  sentuhStamp();
+  sentuhStamp(); sentuhStampLap();
   var info = { ok: true, nomor: nb.nomor, versi: nb.versi };
   cache.put('info_' + d.id, JSON.stringify(info), 21600);
   return simpanHasil(info, 'c');
@@ -934,7 +935,7 @@ function selesai(d, cache) {
                   bersih(d.kader, 900), nb.versi, nama, file.getUrl(), bersih(d.hasilText, 800), 'PDF tersimpan', String(d.id || '')]);
   }
   cache.removeAll(kunciCache);
-  sentuhStamp();
+  sentuhStamp(); sentuhStampLap();
   return simpanHasil({ ok: true, nomor: nb.nomor, versi: nb.versi }, 's');
 }
 
@@ -949,6 +950,10 @@ function simpanHasil(o, tag) {
 
 /** Penanda perubahan data (waktu terakhir ada laporan atau data Posyandu yang berubah). */
 function kunciStamp() { return MODE_TES ? 'STAMP_TES' : 'STAMP_DATA'; }
+/** Penanda khusus isi lembar laporan (naik hanya saat laporan baru dikirim), supaya pembacaan seluruh lembar tidak diulang tiap ada penerimaan. */
+function kunciStampLap() { return MODE_TES ? 'STAMP_LAP_TES' : 'STAMP_LAP'; }
+function bacaStampLap() { return PropertiesService.getScriptProperties().getProperty(kunciStampLap()) || '0'; }
+function sentuhStampLap() { try { var lama = parseInt(bacaStampLap(), 10) || 0; PropertiesService.getScriptProperties().setProperty(kunciStampLap(), String(Math.max(Date.now(), lama + 1))); } catch (x) {} }
 function bacaStamp() { return PropertiesService.getScriptProperties().getProperty(kunciStamp()) || '0'; }
 function sentuhStamp() { try { var lama = parseInt(bacaStamp(), 10) || 0; PropertiesService.getScriptProperties().setProperty(kunciStamp(), String(Math.max(Date.now(), lama + 1))); } catch (x) {} }
 
@@ -1374,12 +1379,19 @@ function infoLaporanKode(kode) {
   if (!ID_RE.test(kode)) return null;
   var cache = cacheSkr(), ck = 'ik_' + kode + '_' + bacaStamp();
   try { var cv = cache.get(ck); if (cv) return JSON.parse(cv); } catch (x) {}
-  var sh = lembar(), n = sh.getLastRow();
-  if (n < 2) return null;
-  var rows = sh.getRange(2, 1, n - 1, HEADER.length).getValues(), r = null, maks = 0;
-  for (var i = 0; i < rows.length; i++) { if (String(rows[i][14] || '') === kode) { r = rows[i]; break; } }
-  if (!r) return null;
-  rows.forEach(function (x) { if (x[2] == r[2] && x[3] == r[3] && x[4] == r[4] && x[5] == r[5] && x[6] == r[6]) maks = Math.max(maks, parseInt(x[9], 10) || 1); });
+  /* isi baris laporan dicari sekali per penanda lembar laporan (tidak berubah saat ada penerimaan) */
+  var kb = 'ib_' + kode + '_' + bacaStampLap(), r = null, maks = 0;
+  try { var bv = cache.get(kb); if (bv) { var bo = JSON.parse(bv); r = bo.r; maks = bo.maks; } } catch (x) {}
+  if (!r) {
+    var sh = lembar(), n = sh.getLastRow();
+    if (n < 2) return null;
+    var rows = sh.getRange(2, 1, n - 1, HEADER.length).getValues();
+    for (var i = 0; i < rows.length; i++) { if (String(rows[i][14] || '') === kode) { r = rows[i]; break; } }
+    if (!r) return null;
+    rows.forEach(function (x) { if (x[2] == r[2] && x[3] == r[3] && x[4] == r[4] && x[5] == r[5] && x[6] == r[6]) maks = Math.max(maks, parseInt(x[9], 10) || 1); });
+    r = [r[0], '', r[2], r[3], r[4], r[5], r[6], '', r[8], r[9], '', '', '', '', r[14]];
+    try { cache.put(kb, JSON.stringify({ r: r, maks: maks }), 900); } catch (x) {}
+  }
   var per = kodePeriode(r[2], r[3]), kp = kunciPos(String(r[4]), String(r[6]), String(r[5])), pid = '', nmPos = '';
   bacaPos().forEach(function (x) {
     if (pid) return;
@@ -1397,7 +1409,7 @@ function statusTerima(per, pid, sl) {
   var tgl = (sl.d[per] || {})[pid];
   if (!tgl) return null;
   var t = (sl.t[per] || {})[pid];
-  return { tgl: tgl, jam: t ? t.jam : '', oleh: t ? t.oleh : '', nomor: t ? t.nomor : '', via: t ? 'qr' : 'manual' };
+  return { tgl: tgl, jam: t ? t.jam : '', oleh: t ? t.oleh : '', nomor: t ? t.nomor : '', via: t ? (t.via || 'qr') : 'manual', alasan: t && t.alasan ? t.alasan : '' };
 }
 /** GET: cari laporan dari kode QR (hanya untuk aplikasi Terima). */
 function terimaCari(p) {
@@ -1427,25 +1439,34 @@ function terimaRekap(p) {
   return hasil;
 }
 function hitungRekap(per, batas) {
-  var pos = bacaPos(), sl = bacaSetorLengkap(), ada = {}, ver = {};
-  var sh = lembar(), n = sh.getLastRow();
-  if (n > 1 && per) {
-    sh.getRange(2, 1, n - 1, HEADER.length).getValues().forEach(function (x) {
-      if (kodePeriode(x[2], x[3]) !== per) return;
-      var k = kunciPos(String(x[4]), String(x[6]), String(x[5])); ada[k] = true; ver[k] = Math.max(ver[k] || 0, parseInt(x[9], 10) || 1);
-    });
+  var pos = bacaPos(), sl = bacaSetorLengkap(), ada = {}, ver = {}, kod = {}, nmr = {}, kdr = {};
+  var cache = cacheSkr(), kb = 'rs_' + per + '_' + bacaStampLap(), ps = null;
+  try { var bv = cache.get(kb); if (bv) ps = JSON.parse(bv); } catch (x) {}
+  if (!ps) {
+    ps = { ada: {}, ver: {}, kod: {}, nmr: {}, kdr: {} };
+    var sh = lembar(), n = sh.getLastRow();
+    if (n > 1 && per) {
+      sh.getRange(2, 1, n - 1, HEADER.length).getValues().forEach(function (x) {
+        if (kodePeriode(x[2], x[3]) !== per) return;
+        var k = kunciPos(String(x[4]), String(x[6]), String(x[5])), v = parseInt(x[9], 10) || 1;
+        ps.ada[k] = true;
+        if (v >= (ps.ver[k] || 0)) { ps.ver[k] = v; ps.kod[k] = String(x[14] || ''); ps.nmr[k] = String(x[0]); ps.kdr[k] = String(x[8] || '').slice(0, 900); }
+      });
+    }
+    try { var sj = JSON.stringify(ps); if (sj.length < 90000) cache.put(kb, sj, 900); } catch (x) {}
   }
+  ada = ps.ada; ver = ps.ver; kod = ps.kod; nmr = ps.nmr; kdr = ps.kdr;
   var list = pos.filter(function (x) { return x.aktif !== false; }).map(function (x) {
     var k = kunciPos(x.kel, x.jenis, x.nama), st = per ? statusTerima(per, x.id, sl) : null;
     (Array.isArray(x.alias) ? x.alias : []).forEach(function (a) { var ka = kunciPos(x.kel, x.jenis, a); if (!ada[k] && ada[ka]) k = ka; });
-    return { pid: x.id, nama: x.nama, kel: x.kel, jenis: x.jenis, dibuat: !!ada[k], versi: ver[k] || 0, terima: st };
+    return { pid: x.id, nama: x.nama, kel: x.kel, jenis: x.jenis, dibuat: !!ada[k], versi: ver[k] || 0, terima: st, kd: kod[k] || '', nm: nmr[k] || '', kr: kdr[k] || '' };
   });
   var byId = {}; pos.forEach(function (x) { byId[x.id] = x; });
   var riw = [];
   Object.keys(sl.t).forEach(function (pr) {
     Object.keys(sl.t[pr]).forEach(function (id) {
       var t = sl.t[pr][id], x = byId[id]; if (!x || !(sl.d[pr] || {})[id]) return;
-      riw.push({ pos: x.nama, kel: x.kel, jenis: x.jenis, per: pr, tgl: sl.d[pr][id], jam: t.jam, oleh: t.oleh, nomor: t.nomor, ts: t.ts || 0 });
+      riw.push({ pos: x.nama, kel: x.kel, jenis: x.jenis, per: pr, tgl: sl.d[pr][id], jam: t.jam, oleh: t.oleh, nomor: t.nomor, via: t.via || 'qr', ts: t.ts || 0 });
     });
   });
   riw.sort(function (a, b) { return b.ts - a.ts; });
@@ -1490,6 +1511,38 @@ function terimaBatalInti(d, w) {
   catatLog(w.u, 'KOREKSI: membatalkan penerimaan laporan ' + (x ? x.jenis + ' ' + x.nama + ' (' + x.kel + ')' : pid) + ' ' + per + (t ? ' [' + t.nomor + ' oleh ' + t.oleh + ']' : '') + '. Alasan: ' + alasan);
   return { ok: true, per: per, pid: pid };
 }
+/** Catat penerimaan laporan fisik TANPA QR untuk satu atau beberapa Posyandu (alasan wajib, nama petugas tercatat, tidak bisa ganda). */
+function terimaManualInti(d, w) {
+  var per = String(d.per || ''), alasan = bersih(d.alasan, 120);
+  if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(per)) throw new Error('Bulan tidak valid');
+  if (alasan.length < 3) throw new Error('Tulis alasan, misalnya: laporan diserahkan tanpa QR');
+  var ids = [], seen = {};
+  String(d.ids || '').split(',').forEach(function (x) { x = x.replace(/[^A-Za-z0-9]/g, '').slice(0, 12); if (x && !seen[x]) { seen[x] = true; ids.push(x); } });
+  if (!ids.length) throw new Error('Pilih minimal satu Posyandu');
+  if (ids.length > 40) throw new Error('Maksimal 40 Posyandu sekali catat');
+  var sl = bacaSetorLengkap(), zona = Session.getScriptTimeZone(), now = new Date(), oleh = namaOperator(w), byId = {};
+  bacaPos().forEach(function (x) { if (x.aktif !== false) byId[x.id] = x; });
+  sl.d[per] = sl.d[per] || {}; sl.t[per] = sl.t[per] || {};
+  var baru = [], sudah = [], asing = 0;
+  ids.forEach(function (id) {
+    var x = byId[id]; if (!x) { asing++; return; }
+    if (sl.d[per][id]) { sudah.push(x.nama); return; }
+    sl.d[per][id] = Utilities.formatDate(now, zona, 'yyyy-MM-dd');
+    sl.t[per][id] = { nomor: '', kode: '', oleh: oleh, by: w.u, jam: Utilities.formatDate(now, zona, 'HH:mm'), ts: now.getTime(), via: 'tanpaqr', alasan: alasan };
+    baru.push(x.nama + ' (' + x.kel + ' ' + x.jenis + ')');
+  });
+  if (baru.length) {
+    tulisSetor(sl.d, sl.t);
+    catatLog(w.u, 'menerima laporan fisik TANPA QR ' + per + ': ' + baru.join('; ') + '. Alasan: ' + alasan);
+  }
+  var hasil = ids.filter(function (id) { return byId[id]; }).map(function (id) { return { pid: id, terima: statusTerima(per, id, sl) }; });
+  return { ok: true, per: per, baru: baru.length, sudah: sudah, asing: asing, hasil: hasil };
+}
+function terimaManual(d) {
+  var w = masukTerima(d.u, d.p);
+  if (!w) { Utilities.sleep(1200); throw new Error('Silakan masuk lagi'); }
+  return simpanHasil(terimaManualInti(d, w), 'a');
+}
 /** GET: konfirmasi atau koreksi penerimaan dalam satu langkah (lebih cepat dari POST). Tetap memakai kunci agar tidak bentrok. */
 function terimaGet(p) {
   var w = masukTerima(p.u, p.p);
@@ -1497,7 +1550,8 @@ function terimaGet(p) {
   var kunci = LockService.getScriptLock();
   try { kunci.waitLock(20000); } catch (x) { return { ok: false, pesan: 'Server sedang sibuk, coba lagi' }; }
   try {
-    var d = { u: p.u, p: p.p, k: p.k, per: p.per, pid: p.pid, alasan: p.alasan };
+    var d = { u: p.u, p: p.p, k: p.k, per: p.per, pid: p.pid, alasan: p.alasan, ids: p.ids };
+    if (p.aksi === 'tmanual') return terimaManualInti(d, w);
     return p.aksi === 'tbatal' ? terimaBatalInti(d, w) : terimaKonfirmasiInti(d, w);
   } catch (err) {
     return { ok: false, pesan: String(err.message || err) };
