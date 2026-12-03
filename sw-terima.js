@@ -6,8 +6,8 @@
    - Pustaka dari cdnjs dan huruf Google disimpan sekali (alamatnya berversi, isinya tidak berubah).
    Server Apps Script dan versi.json tidak pernah dicegat. Halaman memberi tahu berkas apa saja yang ia pakai
    (pesan "simpan"), jadi HP hanya menyimpan berkas aplikasi yang memang dibuka di HP itu. */
-var NAMA = 'posyandu-v34';
-var TERIMA = ['terima.html', 'terima', 'pindah.js', 'kantor.jpg', 'jsQR.js', 'tes.js', 'logo.png', 'icon-terima-192.png', 'icon-terima-512.png', 'apple-touch-icon-terima.png'];
+var NAMA = 'posyandu-v35';
+var TERIMA = ['terima.html', 'terima', 'pindah.js', 'kantor.jpg', 'jsQR.min.js', 'jsQR.js', 'tes.js', 'logo.png', 'icon-terima-192.png', 'icon-terima-512.png', 'apple-touch-icon-terima.png'];
 var DULU_JARINGAN = ['index.html', 'laporan', 'laporan.html', 'pantau', 'pantau.html', 'pantau-ext.js', 'pantau-tema.css', 'pantau-modern.css', 'pantau-baru.css', 'pantau-v2.css', 'pantau-v2.js', 'pantau-honor.css', 'pantau-honor.js', 'seed-posyandu.js', 'dialog.js',
   'pembaruan.js', 'banner.jpg', 'palu.jpg', 'palu-kader.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest',
   'icon-pantau-192.png', 'icon-pantau-512.png', 'apple-touch-icon-pantau.png', 'pantau.webmanifest', 'terima.webmanifest'];
@@ -59,9 +59,9 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  /* berkas JS/CSS berversi (alamatnya memuat ?v=...): isi tidak berubah untuk alamat yang sama, jadi langsung dari simpanan di HP (tanpa menunggu sinyal);
+  /* berkas JS/CSS berversi (Pantau, dialog.js, pembaruan.js; alamatnya memuat ?v=...): isi tidak berubah untuk alamat yang sama, jadi langsung dari simpanan di HP (tanpa menunggu sinyal);
      versi baru = alamat baru, otomatis diambil dari internet sekali. Salinan versi lama dibuang. */
-  if (DULU_JARINGAN.indexOf(k) >= 0 && k.indexOf('pantau') === 0 && /[?&]v=/.test(u.search) && /\.(js|css)$/.test(k)) {
+  if (DULU_JARINGAN.indexOf(k) >= 0 && (k.indexOf('pantau') === 0 || k === 'dialog.js' || k === 'pembaruan.js') && /[?&]v=/.test(u.search) && /\.(js|css)$/.test(k)) {
     e.respondWith(caches.open(NAMA).then(function (c) {
       return c.match(r.url).then(function (ada) {
         if (ada) return ada;

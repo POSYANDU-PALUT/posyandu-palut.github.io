@@ -376,12 +376,12 @@ body.tm .scan{letter-spacing:0}
 <div id="cam" class="hidden">
   <video id="vid" playsinline muted></video>
   <div class="frame"></div>
-  <div class="bar2"><button id="camX" type="button">Tutup</button><button id="camF" type="button">Dari foto</button></div>
+  <div class="bar2"><button id="camX" type="button">Tutup</button><button id="camT" type="button" class="hidden">Senter</button><button id="camF" type="button">Dari foto</button></div>
   <div class="msg" id="camMsg">Arahkan kamera ke QR di laporan atau lembar pengantar</div>
 </div>
 <input type="file" id="foto" accept="image/*" class="hidden">
 
-<script src="pembaruan.js?v=1"></script>
+<script src="pembaruan.js?v=2"></script>
 <script src="tes.js?v=4"></script>
 <script src="dialog.js?v=20261111a"></script>
 <script>
@@ -461,7 +461,7 @@ $('who').addEventListener('click',async function(){if(await tanya('Keluar dari a
 
 /* ---------- data rekap ---------- */
 function terapRekap(r){
-  REK[r.per]=r;REKPER=r.per;if(!PER)PER=r.per;NAMA=r.oleh||NAMA;$('whoN').textContent=NAMA;
+  REK[r.per]=r;REKPER=r.per;REKT=Date.now();if(!PER)PER=r.per;NAMA=r.oleh||NAMA;$('whoN').textContent=NAMA;
   try{if(CRED)localStorage.setItem('terima-rekap',JSON.stringify({u:CRED.u,r:r}))}catch(e){}
 }
 function rekapTersimpan(){
@@ -513,7 +513,9 @@ function urungTandai(per,arr){
   try{tampilBeranda();tampilRekap()}catch(e){}
 }
 /* Penyimpanan di latar: tampilan langsung berubah, server menyimpan sesudahnya. Selama ada yang belum tersimpan, menutup halaman diberi peringatan. */
-var TUNDA=0,SHEET_REF=null;
+var TUNDA=0,SHEET_REF=null,SEGAR=0;
+/* Rekap dimuat ulang dari server hanya sesudah semua penyimpanan selesai dan kamera tertutup (tidak tiap kali satu laporan diterima). */
+function segarkan(){clearTimeout(SEGAR);SEGAR=setTimeout(function(){if(TUNDA>0||CAMJALAN){segarkan();return}muatRekap(PER)},2500)}
 window.addEventListener('beforeunload',function(e){if(TUNDA>0){e.preventDefault();e.returnValue=''}});
 function sekarangLokal(){var d=new Date(),p=function(n){return('0'+n).slice(-2)};return{tgl:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),jam:p(d.getHours())+':'+p(d.getMinutes())}}
 function pitaSimpan(l){return window.Dlg&&Dlg.simpan?Dlg.simpan(l):null}
@@ -606,7 +608,7 @@ function konfirmasiSatu(lap){
   tulis('tterima','terima',{k:lap.kode},function(r){return !!r.lap}).then(function(r){
     TUNDA--;if(pt)pt.ok();
     if(r.lap&&r.lap.terima)tandai(r.lap.per||per,[{pid:r.lap.pid,pos:r.lap.pos,kel:r.lap.kel,jenis:r.lap.jenis,terima:r.lap.terima}]);
-    muatRekap(PER);
+    segarkan();
     if(SHEET_REF===tmp){
       if(r.sudah){lembarLaporan(r.lap,'sudah');toast('Laporan ini sudah pernah diterima')}
       else lembarLaporan(r.lap,'baru');
@@ -689,7 +691,7 @@ function konfirmasiLembar(lm,k,ids){
     TUNDA--;if(pt)pt.ok();
     var l2=r.lembar,p2=l2.thn+'-'+('0'+(BULAN.indexOf(l2.bln)+1)).slice(-2);
     tandai(REK[p2]?p2:PER,l2.items.filter(function(it){return it.terima}).map(function(it){return{pid:it.pid,pos:it.nama,kel:l2.kel,jenis:it.jenis,terima:it.terima}}));
-    muatRekap(PER);
+    segarkan();
     if(SHEET_REF===tmp)tampilLembar(r.lembar,k,'baru',r);
   }).catch(function(e){
     TUNDA--;urungTandai(per,sem);
@@ -732,7 +734,7 @@ function bukaKode(k){
 }
 
 /* ---------- pemindai QR ---------- */
-var STREAM=null,LOOP=0,DETEK=null,JSQR_P=null,CAMJALAN=false;
+var STREAM=null,LOOP=0,DETEK=null,JSQR_P=null,CAMJALAN=false,CAMID=0,LANJUT=false,REKT=0;
 function ambilKode(t){
   t=String(t||'').trim();var m=/[?&]k=([A-Za-z0-9]{6,40})(?:[&#]|$)/.exec(t);if(m)return m[1];
   return /^[A-Za-z0-9]{6,40}$/.test(t)?t:'';
@@ -740,7 +742,7 @@ function ambilKode(t){
 function muatJsQR(){
   if(window.jsQR)return Promise.resolve();
   if(JSQR_P)return JSQR_P;
-  var u=['jsQR.js','https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js','https://unpkg.com/jsqr@1.4.0/dist/jsQR.js'];
+  var u=['jsQR.min.js','https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js','https://unpkg.com/jsqr@1.4.0/dist/jsQR.js'];
   JSQR_P=new Promise(function(res,rej){
     (function coba(i){
       if(i>=u.length){JSQR_P=null;rej(new Error('Pembaca QR belum bisa dimuat. Periksa internet.'));return}
@@ -751,36 +753,87 @@ function muatJsQR(){
 }
 function pesanKamera(t,btn){var m=$('camMsg');m.textContent=t;if(btn){var b=el('button',null,btn[0]);b.type='button';b.addEventListener('click',btn[1]);m.appendChild(document.createElement('br'));m.appendChild(b)}}
 function tutupKamera(){
-  CAMJALAN=false;cancelAnimationFrame(LOOP);clearTimeout(LOOP);
+  CAMJALAN=false;CAMID++;cancelAnimationFrame(LOOP);clearTimeout(LOOP);
   if(STREAM){STREAM.getTracks().forEach(function(t){t.stop()});STREAM=null}
-  $('vid').srcObject=null;$('cam').classList.add('hidden');
+  var v=$('vid');v.srcObject=null;$('cam').classList.add('hidden');$('camT').classList.add('hidden');
+  if(window.PB&&PB.coba)setTimeout(PB.coba,300);
+}
+/* Kamera dimatikan saat aplikasi disembunyikan (layar dikunci, pindah aplikasi), lalu menyala lagi saat kembali. */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden&&CAMJALAN){LANJUT=true;tutupKamera()}
+  else if(!document.hidden&&LANJUT){LANJUT=false;bukaKamera()}
+});
+window.addEventListener('pagehide',function(){if(CAMJALAN)tutupKamera()});
+/* Bidang yang diperiksa pemindai = bingkai putih di layar (diperlebar sedikit), dihitung ke koordinat gambar kamera.
+   Jadi piksel yang dibaca lebih sedikit tetapi tetap resolusi asli kamera. */
+function bidangBingkai(v){
+  var vw=v.videoWidth,vh=v.videoHeight,R=v.getBoundingClientRect(),F=document.querySelector('#cam .frame').getBoundingClientRect();
+  if(!R.width||!R.height||!F.width)return{x:0,y:0,w:vw,h:vh};
+  var s=Math.max(R.width/vw,R.height/vh),ox=(vw*s-R.width)/2,oy=(vh*s-R.height)/2,m=F.width*0.14;
+  var x0=(F.left-m-R.left+ox)/s,y0=(F.top-m-R.top+oy)/s,x1=(F.right+m-R.left+ox)/s,y1=(F.bottom+m-R.top+oy)/s;
+  x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(vw,Math.ceil(x1));y1=Math.min(vh,Math.ceil(y1));
+  if(x1-x0<80||y1-y0<80)return{x:0,y:0,w:vw,h:vh};
+  return{x:x0,y:y0,w:x1-x0,h:y1-y0};
+}
+/* Baca satu gambar bingkai dengan jsQR. maks = sisi terpanjang yang dibaca (piksel). */
+function bacaJs(v,cv,cx,area,maks){
+  var k=Math.min(1,maks/Math.max(area.w,area.h)),w=Math.max(1,Math.round(area.w*k)),h=Math.max(1,Math.round(area.h*k));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  cx.drawImage(v,area.x,area.y,area.w,area.h,0,0,w,h);
+  var id=cx.getImageData(0,0,w,h),q=window.jsQR(id.data,w,h,{inversionAttempts:'dontInvert'});
+  return q?q.data:'';
 }
 async function bukaKamera(){
-  tutupSheet();$('cam').classList.remove('hidden');pesanKamera('Menyalakan kamera…');CAMJALAN=true;
-  if(CRED)try{api('trekap',{per:PER||''}).catch(function(){})}catch(e){}
+  var id=++CAMID;
+  if(window.PB&&PB.coba)PB.coba();
+  if(STREAM){STREAM.getTracks().forEach(function(t){t.stop()});STREAM=null}
+  tutupSheet();$('cam').classList.remove('hidden');$('camT').classList.add('hidden');pesanKamera('Menyalakan kamera…');CAMJALAN=true;
+  /* Muat ulang rekap hanya bila sudah lebih dari 2 menit (sekaligus membangunkan server yang tidur) */
+  if(CRED&&Date.now()-REKT>120000)try{api('trekap',{per:PER||''}).then(function(r){if(r&&r.ok===true&&r.per===PER&&!TUNDA){terapRekap(r);tampilBeranda();tampilRekap()}}).catch(function(){})}catch(e){}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){pesanKamera('Kamera tidak tersedia di browser ini. Pakai tombol "Dari foto" di kanan atas.');return}
+  var st;
   try{
-    STREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+    st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
   }catch(e){
+    if(id!==CAMID)return;
     pesanKamera('Kamera belum diizinkan. Izinkan akses kamera di pengaturan browser, atau pakai tombol "Dari foto".',['Coba lagi',bukaKamera]);return;
   }
-  if(!CAMJALAN){STREAM.getTracks().forEach(function(t){t.stop()});STREAM=null;return}
+  if(id!==CAMID||!CAMJALAN){st.getTracks().forEach(function(t){t.stop()});return}
+  STREAM=st;
+  var trk=st.getVideoTracks()[0],kap={};try{kap=(trk&&trk.getCapabilities&&trk.getCapabilities())||{}}catch(e){}
+  try{if(kap.focusMode&&kap.focusMode.indexOf('continuous')>=0)await trk.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+  var senter=false;
+  if(kap.torch){var bt=$('camT');bt.classList.remove('hidden');bt.textContent='Senter';bt.onclick=async function(){senter=!senter;try{await trk.applyConstraints({advanced:[{torch:senter}]});bt.textContent=senter?'Matikan senter':'Senter'}catch(e){senter=false}}}
   var v=$('vid');v.srcObject=STREAM;try{await v.play()}catch(e){}
+  if(id!==CAMID)return;
   pesanKamera('Arahkan kamera ke QR di laporan atau lembar pengantar');
-  try{if('BarcodeDetector' in window)DETEK=new BarcodeDetector({formats:['qr_code']})}catch(e){DETEK=null}
-  if(!DETEK){try{await muatJsQR()}catch(e){pesanKamera(e.message,['Coba lagi',bukaKamera]);return}}
-  var cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  DETEK=null;try{if('BarcodeDetector' in window)DETEK=new BarcodeDetector({formats:['qr_code']})}catch(e){DETEK=null}
+  /* pembaca cadangan (jsQR) selalu disiapkan: pemindai bawaan HP kadang ada tetapi tidak berfungsi */
+  var siapJs=false;
+  try{await muatJsQR();siapJs=true}catch(e){if(!DETEK){if(id===CAMID)pesanKamera(e.message,['Coba lagi',bukaKamera]);return}}
+  if(id!==CAMID)return;
+  var cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),n=0,galat=0,t0=Date.now(),petunjuk=false;
   (async function putar(){
-    if(!CAMJALAN)return;
+    if(id!==CAMID||!CAMJALAN)return;
+    var biaya=0;
     try{
       if(v.readyState>=2&&v.videoWidth){
-        var teks='';
-        if(DETEK){var r=await DETEK.detect(v);if(r&&r.length)teks=r[0].rawValue}
-        else{var w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);var id=cx.getImageData(0,0,w,h),q=window.jsQR(id.data,w,h,{inversionAttempts:'dontInvert'});if(q)teks=q.data}
+        n++;var teks='',a0=performance.now();
+        if(DETEK){
+          try{var r=await DETEK.detect(v);if(r&&r.length)teks=r[0].rawValue;galat=0}catch(e){if(++galat>=3)DETEK=null}
+        }
+        /* jsQR: bila pemindai bawaan tidak ada atau gagal, setiap putaran; bila ada, setiap putaran ketiga sebagai cadangan.
+           Putaran bergantian antara ukuran sedang (cepat) dan ukuran penuh (jarak lebih jauh). */
+        if(!teks&&siapJs&&window.jsQR&&(!DETEK||n%3===0)){
+          teks=bacaJs(v,cv,cx,bidangBingkai(v),n%2?640:1000);
+        }
+        biaya=performance.now()-a0;
         if(teks){var k=ambilKode(teks);if(k){tutupKamera();if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}bukaKode(k);return}pesanKamera('QR ini bukan QR laporan Posyandu. Coba QR yang lain.')}
+        else if(!petunjuk&&Date.now()-t0>7000){petunjuk=true;pesanKamera('Belum terbaca. Pegang HP sekitar 15 sampai 25 cm dari QR, pastikan QR utuh di dalam bingkai dan tidak silau.'+(kap.torch?' Nyalakan Senter bila gelap.':''))}
       }
     }catch(e){}
-    LOOP=setTimeout(putar,90);
+    /* jeda menyesuaikan kecepatan HP: HP lambat tidak dibebani terus-menerus */
+    LOOP=setTimeout(putar,Math.max(90,Math.min(400,Math.round(biaya*2))));
   })();
 }
 $('scan').addEventListener('click',bukaKamera);
@@ -788,14 +841,22 @@ $('camX').addEventListener('click',tutupKamera);
 $('camF').addEventListener('click',function(){$('foto').value='';$('foto').click()});
 $('foto').addEventListener('change',async function(){
   var f=this.files&&this.files[0];if(!f)return;pesanKamera('Membaca foto…');
+  var bm=null;
   try{
-    var bm=await createImageBitmap(f),w=Math.min(1400,bm.width),h=Math.round(bm.height*w/bm.width),cv=document.createElement('canvas');cv.width=w;cv.height=h;var cx=cv.getContext('2d');cx.drawImage(bm,0,0,w,h);
-    var teks='';
-    if('BarcodeDetector' in window){try{var r=await new BarcodeDetector({formats:['qr_code']}).detect(cv);if(r&&r.length)teks=r[0].rawValue}catch(e){}}
-    if(!teks){await muatJsQR();var id=cx.getImageData(0,0,w,h),q=window.jsQR(id.data,w,h,{inversionAttempts:'attemptBoth'});if(q)teks=q.data}
+    bm=await createImageBitmap(f);
+    var teks='',cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+    /* coba beberapa ukuran: foto resolusi tinggi dengan QR kecil sering terbaca hanya pada ukuran penuh */
+    var uk=[1400];if(bm.width>1400)uk.push(2400);if(bm.width>2400)uk.push(Math.min(bm.width,3600));
+    for(var i=0;i<uk.length&&!teks;i++){
+      var w=Math.min(uk[i],bm.width),h=Math.round(bm.height*w/bm.width);cv.width=w;cv.height=h;cx.drawImage(bm,0,0,w,h);
+      if('BarcodeDetector' in window){try{var r=await new BarcodeDetector({formats:['qr_code']}).detect(cv);if(r&&r.length)teks=r[0].rawValue}catch(e){}}
+      if(!teks){await muatJsQR();var d=cx.getImageData(0,0,w,h),q=window.jsQR(d.data,w,h,{inversionAttempts:'attemptBoth'});if(q)teks=q.data}
+      await new Promise(function(z){setTimeout(z,0)});
+    }
     var k=ambilKode(teks);
     if(k){tutupKamera();bukaKode(k)}else pesanKamera('QR tidak terbaca di foto ini. Foto ulang lebih dekat dan terang.')
   }catch(e){pesanKamera(e.message||'Foto tidak bisa dibaca.')}
+  finally{try{if(bm)bm.close()}catch(e){}}
 });
 
 /* Tempel tautan akses (untuk aplikasi layar utama iPhone): mengisi nama pengguna dan sandi dari tautan lalu masuk */
@@ -819,7 +880,7 @@ $('lt').addEventListener('input',function(){
   try{var s=localStorage.getItem(KUNCI_LS);if(s){CRED=JSON.parse(s);if(CRED&&CRED.u&&CRED.p){$('login').classList.add('hidden');$('app').classList.remove('hidden');mulai();return}CRED=null}}catch(e){CRED=null}
 })();
 </script>
-<script>if(window.PB)PB.mulai({app:'terima',v:'20261117b'});</script>
-<script>if('serviceWorker' in navigator)window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw-terima.js').then(function(){return navigator.serviceWorker.ready}).then(function(g){var l=[location.href,'terima.html','terima','pindah.js','kantor.jpg','jsQR.js','tes.js','logo.png','pembaruan.js','terima.webmanifest','icon-terima-192.png','icon-terima-512.png','apple-touch-icon-terima.png'];try{performance.getEntriesByType('resource').forEach(function(x){l.push(x.name)})}catch(e){}if(g.active)g.active.postMessage({simpan:l})}).catch(function(){})}catch(e){}})</script>
+<script>if(window.PB)PB.mulai({app:'terima',v:'20261203a',tahan:function(){return CAMJALAN}});</script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw-terima.js').then(function(){return navigator.serviceWorker.ready}).then(function(g){var l=[location.href,'terima.html','terima','pindah.js','kantor.jpg','jsQR.min.js','tes.js','logo.png','pembaruan.js','terima.webmanifest','icon-terima-192.png','icon-terima-512.png','apple-touch-icon-terima.png'];try{performance.getEntriesByType('resource').forEach(function(x){l.push(x.name)})}catch(e){}if(g.active)g.active.postMessage({simpan:l})}).catch(function(){})}catch(e){}})</script>
 </body>
 </html>

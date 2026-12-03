@@ -40,6 +40,8 @@
   }
   function coba() {
     if (!baru || !cfg) return;
+    /* kamera pemindai sedang terbuka: jangan tampilkan pita di atasnya, tampil lagi saat kamera ditutup */
+    try { if (cfg.tahan && cfg.tahan()) { sembunyi(); return; } } catch (e) {}
     var ok = false;
     try { ok = cfg.aman ? !!cfg.aman() : dingin(); } catch (e) {}
     if (ok && muat(false)) return;
