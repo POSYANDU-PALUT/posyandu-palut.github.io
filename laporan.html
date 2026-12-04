@@ -798,6 +798,52 @@ body.pl{
 .pl .app .ttl small{text-transform:none;letter-spacing:0}
 .pl .mcard .sub{text-transform:none;letter-spacing:0;font-size:13px}
 @media (prefers-color-scheme:dark){.pl .foot{color:#9aa69d}.pl input::placeholder,.pl textarea::placeholder{color:#8f9c93}}
+/* ===== Versi 50: beranda baru (sketsa A, disetujui Paduka 4 Des 2026) =====
+   Foto kantor kecamatan dengan lapisan ungu, gambar kader dan warga berdiri di balik kartu putih.
+   Ukuran gambar dari sketsa yang Paduka atur sendiri: lebar 216 px, 20 px dari kanan, masuk 10 px ke balik kartu. */
+.pl .hh-bg,.pl .hh-orang,.pl .hh-pill,.pl .hh-top .t .c,.pl .mk-h,.pl .mk-atau{display:none}
+.pl .mulai-kartu{display:contents}
+.pl .mk-draf{display:none}
+@media(max-width:959px){
+  .pl .hh{position:relative;overflow:hidden;box-sizing:border-box;height:calc(444px + env(safe-area-inset-top,0px));padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));background:#1d0a5e}
+  .pl .hh::before{content:"";position:absolute;inset:0;background:rgba(29,10,94,.78);z-index:1}
+  .pl .hh-bg{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;z-index:0}
+  .pl .hh-orang{display:block;position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:114px;width:216px;height:auto;z-index:2;pointer-events:none}
+  .pl .hh-in{position:relative;z-index:3;gap:14px}
+  .pl .hh-top{align-self:flex-start;gap:8px;background:#fff;border-radius:999px;padding:6px 14px 6px 8px}
+  .pl .hh-top img{width:22px;height:26px}
+  .pl .hh-top .t .k,.pl .hh-top .t .p{display:none}
+  .pl .hh-top .t .c{display:block;font-size:13px;font-weight:600;color:#1d0a5e}
+  .pl .hh-txt{display:flex;flex-direction:column;gap:14px}
+  .pl .hh h1{margin:12px 0 0;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+  .pl .hh p{font-size:15px;line-height:1.45;color:#fff;white-space:nowrap}
+  .pl .hh-pill{display:inline-block;align-self:flex-start;border:1.5px solid #ffd95a;color:#ffd95a;background:rgba(29,10,94,.55);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600}
+  .pl main>.strip{height:4px}
+  .pl .home-body{padding-top:0}
+  .pl .mulai-kartu{display:flex;flex-direction:column;gap:14px;position:relative;z-index:4;margin-top:-128px;background:var(--surface);border-radius:24px;padding:20px;box-shadow:0 8px 24px rgba(22,19,43,.12)}
+  .pl .mk-h{display:block}
+  .pl .mk-h h2{margin:0;font-size:20px;line-height:1.25;font-weight:700;color:#1d0a5e}
+  .pl .mk-h p{margin:4px 0 0;font-size:14px;line-height:1.4;color:var(--muted)}
+  .pl .mulai-kartu .ctarow{flex-direction:column;gap:14px}
+  .pl .mulai-kartu .btn.mulai{min-height:54px;font-size:16px;font-weight:600;background:#2a1382}
+  .pl .mulai-kartu .btn.mulai:hover{background:#1d0a5e}
+  .pl .mk-atau{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+  .pl .mk-atau::before,.pl .mk-atau::after{content:"";flex:1;height:1px;background:var(--line)}
+  .pl .home-body .lanj{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;margin:0;padding:8px 16px;border-radius:14px;background:transparent;border:1.5px solid #2a1382;color:#2a1382;font-size:16px;font-weight:600;text-align:center;box-shadow:none}
+  .pl .home-body .lanj svg{flex:none}
+  .pl .mk-draf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:13px;line-height:1.4;color:var(--muted)}
+  .pl .mk-draf span{flex:1 1 180px;min-width:0}
+  .pl .mk-draf #draf-buang{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:14px;font-weight:600;box-shadow:none}
+  .pl .hc1 .batas{order:0}
+}
+@media(max-width:374px){
+  .pl .hh-orang{width:176px;right:10px;bottom:114px}
+}
+@media(max-width:959px) and (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .pl .mk-h h2{color:var(--fg)}
+  :root:not([data-theme="light"]) .pl .home-body .lanj{border-color:var(--navy-t);color:var(--navy-t)}
+  :root:not([data-theme="light"]) .pl .mulai-kartu{box-shadow:0 8px 24px rgba(0,0,0,.4)}
+}
 </style>
 <script src="pembaruan.js?v=2"></script>
 </head>
@@ -812,7 +858,7 @@ body.pl{
 </header>
 
 <main id="main" tabindex="-1"></main>
-<footer class="foot">Developed by <b>Max Juniar Ratowo</b> · © 2026<br><span id="ver">Versi 49</span> · Kecamatan Palu Utara</footer>
+<footer class="foot">Developed by <b>Max Juniar Ratowo</b> · © 2026<br><span id="ver">Versi 50</span> · Kecamatan Palu Utara</footer>
 
 <div class="dock"><div class="dock-in">
   <button type="button" class="btn back" id="btn-back">Kembali</button>
@@ -860,7 +906,7 @@ var LBL={sibu:"Sasaran",kibu:"Kunjungan",sbalita:"Sasaran (S)",kms:"Punya KMS (K
 var INFOSVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>';
 var DOCSVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
 var PGOPEN=null,PGOK=0,BAG=null;
-var APP_V="49";
+var APP_V="50";
 var KEY="laporan-posyandu-v3", MAXFOTO=12, uid=0;
 var main=document.getElementById("main"), btnBack=document.getElementById("btn-back"), btnNext=document.getElementById("btn-next"), btnMake=document.getElementById("btn-make");
 
@@ -1080,17 +1126,17 @@ function viewHome(){
   var has=!!DRAF,d=has?(DRAF.S||{}):{},nmD=(d.posyandu||"").trim();
   var waOk=/^\d{9,15}$/.test(WA),waUrl=waOk?"https://wa.me/"+WA+"?text="+encodeURIComponent("Halo, saya kader Posyandu dan butuh bantuan mengisi laporan di aplikasi."):"";
   var resume=has?(function(){var n=(d.rows||[]).reduce(function(a,r){return a+((r.photos||[]).length)},0),jn=JENIS[d.jenis];
-    return '<section class="card resume"><div class="rl">LAPORAN BELUM SELESAI</div><div class="rt">'+esc(nmD?"Posyandu "+nmD:"Belum diberi nama")+'</div><div class="rs">'+esc([jn?jn.label.replace("Posyandu ",""):"",d.kelurahan?"Kel. "+d.kelurahan:"",n?n+" foto":"","disimpan "+drafJam(DRAF.t)].filter(Boolean).join(" · "))+'</div><div class="btnrow"><button type="button" class="btn primary" data-start="0" data-draf="1">Lanjutkan</button><button type="button" class="btn" id="draf-buang">Buang</button></div></section>'})():'';
+    return '<div class="mk-draf"><span>'+esc([nmD?"Posyandu "+nmD:"Belum diberi nama",jn?jn.label.replace("Posyandu ",""):"",d.kelurahan?"Kel. "+d.kelurahan:"",n?n+" foto":"","disimpan "+drafJam(DRAF.t)].filter(Boolean).join(" · "))+'</span><button type="button" class="btn" id="draf-buang">Buang draf</button></div>'})():'';
   var info=INFO&&!infoTertutup()?'<section class="info" role="note"><span class="isi"><b>PENGUMUMAN'+(tglIndo(INFOTGL)?' · '+esc(tglIndo(INFOTGL).toUpperCase()):'')+'</b><span class="teks">'+esc(INFO)+'</span></span><button type="button" class="tutup" id="info-tutup" aria-label="Tutup pengumuman">&times;</button></section>':'';
   var langkah=["Data posyandu dan kader","Tanggal dan hasil kegiatan","Foto kegiatan","Catatan dan pengesahan","Periksa lalu kirim"];
   var siap=["Angka hasil kegiatan bulan ini","Foto kegiatan (boleh menyusul, maks. "+MAXFOTO+" per bulan)","PDF dibuat otomatis, tidak perlu unggah file"];
-  return '<section class="hh"><div class="hh-in"><div class="hh-top"><img src="'+LOGO+'" alt="Logo Kota Palu"><div class="t"><span class="k">KECAMATAN PALU UTARA</span><span class="p">Pemerintah Kota Palu</span><span class="d"><b>Laporan Posyandu</b><span>KECAMATAN PALU UTARA</span></span></div>'+
+  return '<section class="hh"><img class="hh-bg" src="kantor.jpg" alt="" width="940" height="690" fetchpriority="high"><img class="hh-orang" src="orang-posyandu.webp" alt="Kader, ibu, balita, dan lansia membaca Buku KIA bersama" width="216" height="127" onerror="this.remove()"><div class="hh-in"><div class="hh-top"><img src="'+LOGO+'" alt="Logo Kota Palu"><div class="t"><span class="k">KECAMATAN PALU UTARA</span><span class="p">Pemerintah Kota Palu</span><span class="c">Kecamatan Palu Utara</span><span class="d"><b>Laporan Posyandu</b><span>KECAMATAN PALU UTARA</span></span></div>'+
     (waOk?'<a class="help" href="'+waUrl+'" target="_blank" rel="noopener">Butuh bantuan?</a>':'')+'</div>'+
-    '<div class="hh-txt"><h1 class="keep">Laporan Posyandu</h1><p>Buat dan kirim laporan Posyandu Balita atau Lansia dalam 5 langkah.</p></div></div></section><div class="strip"><i></i><i></i></div>'+
+    '<div class="hh-txt"><h1 class="keep">Laporan<br>Posyandu</h1><p>Buat dan kirim laporan<br>Posyandu Balita atau<br>Lansia dalam 5 langkah.</p><span class="hh-pill">Untuk kader Posyandu</span></div></div></section><div class="strip"><i></i><i></i></div>'+
   '<div class="home-body"><div class="hc1"><h1 class="dk keep">Laporan Posyandu<br>Balita dan Lansia</h1><p class="dk">Isi data kegiatan, tambahkan foto, lalu kirim. PDF surat laporan dibuat otomatis dan tersimpan di arsip kecamatan.</p>'+
-    '<div class="ctarow"><button type="button" class="btn primary mulai" data-start="0">Buat laporan baru <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'+
-    (has?'<button type="button" class="btn lanj" data-start="0" data-draf="1">Lanjutkan laporan '+esc(nmD||"yang belum selesai")+'</button>':'')+'</div>'+
-    batasHtml()+resume+'<div id="antre-wrap">'+antreHtml()+'</div></div>'+
+    '<section class="mulai-kartu"><div class="mk-h"><h2>Mulai laporan bulan ini</h2><p>Pilih salah satu di bawah ini.</p></div><div class="ctarow"><button type="button" class="btn primary mulai" data-start="0">Buat laporan baru <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>'+
+    (has?'<div class="mk-atau" aria-hidden="true">atau</div><button type="button" class="btn lanj" data-start="0" data-draf="1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Lanjutkan laporan '+esc(nmD||"yang belum selesai")+'</button>':'')+'</div>'+resume+'</section>'+
+    batasHtml()+'<div id="antre-wrap">'+antreHtml()+'</div></div>'+
   '<div class="hc2">'+info+
     '<section class="card siap"><b>Yang perlu disiapkan</b><ol>'+siap.map(function(x,i){return '<li><i>'+(i+1)+'</i><span>'+esc(x)+'</span></li>'}).join("")+'</ol></section>'+
     '<section class="card langkah5"><b>5 langkah</b><ol>'+langkah.map(function(x,i){return '<li><i>'+(i+1)+'</i><span>'+esc(x)+'</span></li>'}).join("")+'</ol></section>'+
@@ -1339,7 +1385,7 @@ main.addEventListener("click",function(e){
   if(b.id==="pasang-btn"){if(PASANG){PASANG.prompt();PASANG.userChoice.then(function(){PASANG=null;if(step===-1)render(true)}).catch(function(){})}return}
   if(b.id==="info-tutup"){lsSet("lp-infotutup",INFO+"|"+INFOTGL+"|"+todayISO());render(true);return}
   if(b.dataset.draf&&DRAF){lsSet("lp-pernah","1");go(drafPakai());return}
-  if(b.id==="draf-buang"){if(!drafArm){drafArm=1;b.textContent="Ketuk lagi untuk membuang";setTimeout(function(){drafArm=0;if(b.isConnected)b.textContent="Buang"},4000);return}drafArm=0;drafHapus();render();return}
+  if(b.id==="draf-buang"){if(!drafArm){drafArm=1;b.textContent="Ketuk lagi untuk membuang";setTimeout(function(){drafArm=0;if(b.isConnected)b.textContent="Buang draf"},4000);return}drafArm=0;drafHapus();render();return}
   if(b.dataset.start!=null){
     if(DRAF&&!b.dataset.draf){if(!startArm){startArm=1;var lb=b.innerHTML;b.textContent="Ketuk lagi: laporan belum selesai dibuang";setTimeout(function(){startArm=0;if(b.isConnected)b.innerHTML=lb},4000);return}startArm=0;drafHapus()}
     lsSet("lp-pernah","1");go(+b.dataset.start);return}
