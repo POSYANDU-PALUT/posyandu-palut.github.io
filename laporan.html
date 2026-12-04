@@ -875,6 +875,8 @@ body.pl{--bg:#F4F3F8;--fg:#16132B;--muted:#5A5672;--line:#E4E1EE;--line2:#CFCADF
 .pl .dock-in{flex-wrap:wrap}
 .pl .dock .why{flex:1 0 100%;margin:0;text-align:center;font-size:13px;color:var(--muted)}
 .pl .dock .why[hidden]{display:none}
+.pl .note[hidden]{display:none}
+.pl #bln-warn{margin:14px 0 0}
 /* tulisan pembuat dan versi hanya di beranda */
 .pl:not(.home) .foot{display:none}
 @media(min-width:960px){.pl .home-body .lanj{background:var(--acc-s);color:var(--acc-t);border-color:transparent}.pl .home-body .lanj:hover{border-color:var(--acc)}}
@@ -904,7 +906,7 @@ body.pl{--bg:#F4F3F8;--fg:#16132B;--muted:#5A5672;--line:#E4E1EE;--line2:#CFCADF
 </header>
 
 <main id="main" tabindex="-1"></main>
-<footer class="foot">Developed by <b>Max Juniar Ratowo</b> · © 2026<br><span id="ver">Versi 52</span> · Kecamatan Palu Utara</footer>
+<footer class="foot">Developed by <b>Max Juniar Ratowo</b> · © 2026<br><span id="ver">Versi 53</span> · Kecamatan Palu Utara</footer>
 
 <div class="dock"><div class="dock-in">
   <p class="why" id="make-why" role="status" hidden></p>
@@ -953,7 +955,7 @@ var LBL={sibu:"Sasaran",kibu:"Kunjungan",sbalita:"Sasaran (S)",kms:"Punya KMS (K
 var INFOSVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>';
 var DOCSVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
 var PGOPEN=null,PGOK=0,BAG=null;
-var APP_V="52";
+var APP_V="53";
 var KEY="laporan-posyandu-v3", MAXFOTO=12, uid=0;
 var main=document.getElementById("main"), btnBack=document.getElementById("btn-back"), btnNext=document.getElementById("btn-next"), btnMake=document.getElementById("btn-make");
 
@@ -1089,6 +1091,19 @@ function muatDaftarPos(){
   }).catch(function(){});
 }
 function photoCount(){return S.rows.reduce(function(n,r){return n+r.photos.length},0)}
+function blnBeda(){
+  var r=S.rows.filter(function(x){return x.bulan})[0];
+  if(!r||!/^\d{4}-\d\d-\d\d$/.test(S.tanggal||""))return "";
+  var mi=+S.tanggal.slice(5,7)-1;
+  if(mi===BULAN.indexOf(r.bulan))return "";
+  return "Tanggal kegiatan "+tgl(S.tanggal)+", tetapi bulan laporan "+r.bulan+". Periksa lagi.";
+}
+function refreshBlnWarn(){var w=document.getElementById("bln-warn");if(!w)return;var t=blnBeda();w.hidden=!t;var sp=w.querySelector("span");if(sp)sp.innerHTML="<b>Tanggal dan bulan tidak sama.</b> "+esc(t)}
+function ttdSalah(){
+  var a=S.tanggal||"",b=S.tglLaporan||"";
+  if(!/^\d{4}-\d\d-\d\d$/.test(a)||!/^\d{4}-\d\d-\d\d$/.test(b))return "";
+  return b<a?"Tanggal tanda tangan ("+tgl(b)+") tidak boleh lebih awal dari tanggal kegiatan ("+tgl(a)+").":"";
+}
 function validate(i){
   var e=[];
   if(i===0){
@@ -1108,6 +1123,7 @@ function validate(i){
     if(!any)e.push({id:"b"+S.rows[0].id,m:"Isi minimal satu bulan kegiatan."});
     if(S.rows.filter(rowStarted).length>1)e.push({id:"b"+S.rows[1].id,m:"Satu laporan hanya untuk satu bulan. Hapus salah satu bulan."});
   }
+  if(i===3){var ts=ttdSalah();if(ts)e.push({id:"tglLaporan",m:ts})}
   return e;
 }
 function showErrors(list){
@@ -1308,7 +1324,7 @@ function viewKegiatan(){
   '<section class="card"><div class="f"><label class="l" for="tanggal">Tanggal kegiatan</label><input type="date" id="tanggal" data-k="tanggal" value="'+esc(S.tanggal)+'"></div>'+
   '<div class="f"><label class="l" for="tempat">Tempat kegiatan</label><input type="text" id="tempat" data-k="tempat" value="'+esc(S.tempat)+'" placeholder="'+esc(S.posyandu?"Posyandu "+S.posyandu:"")+'"><div class="hint">Kosongkan jika di '+esc(S.posyandu?"Posyandu "+S.posyandu:"posyandu sendiri")+'</div></div></section>'+
   '<section class="card">'+(J()?'':'<p class="help">Pilih jenis laporan dulu di langkah 1.</p>')+
-  (S.rows.length>1?'<div class="note kuning" role="status"><span><b>Satu laporan hanya untuk satu bulan.</b> Hapus salah satu bulan di bawah, kirim laporan ini, lalu buat laporan baru untuk bulan yang satunya.</span></div>':'')+rows+'</section>';
+  (S.rows.length>1?'<div class="note kuning" role="status"><span><b>Satu laporan hanya untuk satu bulan.</b> Hapus salah satu bulan di bawah, kirim laporan ini, lalu buat laporan baru untuk bulan yang satunya.</span></div>':'')+rows+'<div class="note kuning" id="bln-warn" role="status"'+(blnBeda()?'':' hidden')+'><span><b>Tanggal dan bulan tidak sama.</b> '+esc(blnBeda())+'</span></div></section>';
 }
 function viewFoto(){
   var cards=S.rows.map(function(r,i){
@@ -1338,6 +1354,7 @@ function viewPeriksa(){
   var kl=kaderList(),ok=rowsOk(),ph=photoCount(),j=J(),pg=penggantiList().length;
   function si(lbl,val,st,go){return '<div class="si"><span><small>'+lbl+'</small><b'+(st==="no"?' class="no"':(st==="warn"?' class="wn"':''))+'>'+val+'</b></span><button type="button" class="go" data-goto="'+go+'" aria-label="Ubah '+lbl.toLowerCase()+'">Ubah</button></div>'}
   var bl=bulanTeks(ok.map(function(r){return r.bulan}));
+  var ttdErr=ttdSalah();
   var st=[];
   function add(lbl,val,state,go){st.push(state);return si(lbl,val,state,go)}
   var items=
@@ -1346,8 +1363,8 @@ function viewPeriksa(){
     add("Kader",kl.length?kl.length+" kader"+(pg?" · "+pg+" pengganti":""):"Belum diisi",kl.length?"ok":"no",0)+
     add("Tanggal kegiatan",S.tanggal?tgl(S.tanggal):"Belum diisi",S.tanggal?"ok":"no",1)+
     add("Foto",ph?ph+" foto":"Belum ada foto (boleh dilewati)",ph?"ok":"warn",2)+
-    add("Ditandatangani",S.lurah.trim()?esc(S.jabatan||"Pejabat")+(S.tglLaporan?" · "+esc(tglIndo(S.tglLaporan)):""):"Nama pejabat belum diisi",S.lurah.trim()?"ok":"warn",3);
-  var missing=!(S.jenis&&S.posyandu.trim()&&S.kelurahan&&kl.length&&S.tanggal&&ok.length);
+    add("Ditandatangani",ttdErr?esc(ttdErr):(S.lurah.trim()?esc(S.jabatan||"Pejabat")+(S.tglLaporan?" · "+esc(tglIndo(S.tglLaporan)):""):"Nama pejabat belum diisi"),ttdErr?"no":(S.lurah.trim()?"ok":"warn"),3);
+  var missing=!(S.jenis&&S.posyandu.trim()&&S.kelurahan&&kl.length&&S.tanggal&&ok.length)||!!ttdErr;
   var nn=st.filter(function(x){return x==="no"}).length;
   var hal=1+S.rows.reduce(function(a,r){return a+Math.ceil(r.photos.length/6)},0);
   return '<div class="eyebrow">Langkah 5 dari 5</div><h1>Periksa dan kirim</h1>'+
@@ -1401,6 +1418,7 @@ main.addEventListener("input",function(e){
   else if(t.dataset.f){var r=rowById(t.closest(".mcard").dataset.id);if(t.dataset.f==="bulan")r.bulan=t.value;else r.v[t.dataset.f]=t.value;save();
     var wb=main.querySelector('[data-w="'+r.id+'"]');if(wb){wb.innerHTML=warnHtml(r);var bi=document.getElementById("f"+r.id+"_bbn");if(bi)bi.classList.toggle("wr",!!wb.innerHTML)}}
   if(t.classList.contains("bad")){t.classList.remove("bad");var n=(t.closest(".rowline")||t.closest(".mh2")||t).nextElementSibling;if(n&&n.classList.contains("err"))n.remove()}
+  refreshBlnWarn();
   var rk=document.getElementById("ringk");if(rk)rk.innerHTML=ringkIsi();
 });
 main.addEventListener("change",function(e){
