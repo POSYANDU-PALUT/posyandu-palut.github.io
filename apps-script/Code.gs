@@ -326,6 +326,7 @@ function doGet(e) {
   else if (p.aksi === 'tterima' || p.aksi === 'tbatal' || p.aksi === 'tmanual') { hasil = terimaGet(p); }
   else if (p.aksi === 'tlembar') { hasil = terimaLembarCari(p); }
   else if (p.aksi === 'tlterima') { hasil = terimaLembarGet(p); }
+  else if (p.aksi === 'ttukar') { hasil = terimaTukarKunci(p); }
   else if (p.aksi === 'lembarkel') { hasil = lembarKelurahan(p); }
   else if (p.aksi === 'honor') { try { hasil = honorGet(p); } catch (er) { hasil = { ok: false, pesan: String(er.message || er) }; } }
   else if (p.aksi === 'hp') { try { hasil = hpGet(p); } catch (er) { hasil = { ok: false, pesan: String(er.message || er) }; } }
@@ -457,6 +458,7 @@ function catatGagal(k) {
 }
 /** Jawaban untuk login yang gagal (salah sandi atau sedang terkunci). */
 function gagalLogin() {
+  if (TRM_K_SALAH) { TRM_K_SALAH = false; return { ok: false, login: false, pesan: 'Akses HP ini tidak berlaku lagi. Minta tautan akses baru ke admin kecamatan.' }; }
   if (KUNCI_INFO) {
     return { ok: false, login: false, kunci: true, permanen: !!KUNCI_INFO.permanen,
              pesan: KUNCI_INFO.permanen ? 'Akun terkunci karena terlalu banyak salah memasukkan kata sandi. Hubungi admin kecamatan untuk membuka aplikasi.'
@@ -475,7 +477,7 @@ function infoPenerima() {
     var sl = bacaSetorLengkap();
     Object.keys(sl.t).forEach(function (pr) { Object.keys(sl.t[pr]).forEach(function (id) { var by = sl.t[pr][id].by; if (by && (sl.d[pr] || {})[id]) jml[by] = (jml[by] || 0) + 1; }); });
   } catch (x) {}
-  return daftarPenerima().map(function (q) { return { u: q.u, nama: q.nama || '', kunci: statusKunci(q.u), buat: q.buat || 0, pakai: pakai[q.u] || 0, jml: jml[q.u] || 0, hp: q.hp === 'iphone' ? 'iphone' : 'android' }; });
+  return daftarPenerima().map(function (q) { return { u: q.u, nama: q.nama || '', kunci: statusKunci(q.u), buat: q.buat || 0, pakai: pakai[q.u] || 0, jml: jml[q.u] || 0, hp: q.hp === 'iphone' ? 'iphone' : 'android', perangkat: trmJumlah(q.u) }; });
 }
 /** Periksa sandi admin utama di server (untuk tindakan penting). Salah berulang ikut menghitung kunci login. */
 function cekKonfirmasi(w, k) {
@@ -495,7 +497,7 @@ function kelola(d) {
     var lp = daftarPenerima(), ip = -1; lp.forEach(function (q, i) { if (q.u === nu) ip = i; });
     if (d.op === 'hapuspenerima') {
       if (ip < 0) throw new Error('Petugas penerima tidak ditemukan');
-      var nmh = lp[ip].nama || nu; lp.splice(ip, 1); simpanPenerima(lp); hapusGagal(nu);
+      var nmh = lp[ip].nama || nu; lp.splice(ip, 1); simpanPenerima(lp); hapusGagal(nu); trmCabut(nu);
       catatLog(w.u, 'menghapus petugas penerima ' + nmh + ' (' + nu + ')');
     } else {
       if (!/^[a-z0-9]{3,20}$/.test(nu)) throw new Error('Nama pengguna 3-20 huruf kecil atau angka');
@@ -510,7 +512,7 @@ function kelola(d) {
       if (ip < 0) { lp.push({ u: nu, h: hashAdmin(nu, ns), nama: nmp, buat: Date.now(), hp: hpn }); catatLog(w.u, 'menambah petugas penerima ' + nmp + ' (' + nu + ')'); }
       else {
         var lamaNm = lp[ip].nama || '';
-        if (ns) lp[ip].h = hashAdmin(nu, ns);
+        if (ns) { lp[ip].h = hashAdmin(nu, ns); delete lp[ip].bk; trmCabut(nu); }
         lp[ip].nama = nmp;
         if (d.hp !== undefined) lp[ip].hp = hpn;
         catatLog(w.u, (ns ? 'membuat tautan akses baru untuk petugas penerima ' : 'mengubah nama petugas penerima ') + nmp + ' (' + nu + ')' + (lamaNm && lamaNm !== nmp ? ' dari ' + lamaNm : ''));
@@ -979,12 +981,33 @@ function indukAsli() {
   return f;
 }
 /** Baca berkas JSON kecil dengan cache sementara. Kunci cache memuat penanda perubahan data, jadi otomatis baru setiap ada perubahan. */
+/** Simpan teks besar di simpanan sementara: di atas 90.000 huruf dipotong 60.000 huruf (maksimal 30 potong). Semua potong ditulis bersamaan. */
+function cachePutBesar(cache, k, s, ttl) {
+  if (s.length < 90000) { cache.put(k, s, ttl); return; }
+  var np = Math.ceil(s.length / 60000);
+  if (np > 30) return;
+  var o = {};
+  for (var z = 0; z < np; z++) o[k + '#' + z] = s.slice(z * 60000, (z + 1) * 60000);
+  o[k + '#n'] = np + ':' + s.length;
+  cache.putAll(o, ttl);
+}
+/** Kebalikan cachePutBesar. Bila ada potong yang hilang atau panjangnya tidak cocok: null (baca ulang dari Drive). */
+function cacheGetBesar(cache, k) {
+  var v = cache.get(k); if (v) return v;
+  var h = cache.get(k + '#n'); if (!h) return null;
+  var a = String(h).split(':'), np = parseInt(a[0], 10) || 0, len = parseInt(a[1], 10) || 0;
+  if (!np || np > 30) return null;
+  var ks = []; for (var z = 0; z < np; z++) ks.push(k + '#' + z);
+  var g = cache.getAll(ks), t = '';
+  for (z = 0; z < np; z++) { if (g[ks[z]] == null) return null; t += g[ks[z]]; }
+  return t.length === len ? t : null;
+}
 function bacaBerkasCepat(nb) {
   var cache = cacheSkr(), k = 'bk_' + nb + '_' + bacaStamp();
-  try { var v = cache.get(k); if (v) return JSON.parse(v); } catch (x) {}
+  try { var v = cacheGetBesar(cache, k); if (v) return JSON.parse(v); } catch (x) {}
   var o = bacaBerkas(nb);
   if (ANTRI && ANTRI['R|' + nb]) return o;   // belum tertulis ke Drive: jangan disimpan sementara
-  try { var s = JSON.stringify(o); if (s.length < 90000) cache.put(k, s, 900); } catch (x) {}
+  try { cachePutBesar(cache, k, JSON.stringify(o), 900); } catch (x) {}
   return o;
 }
 /** Batas tanggal pengumpulan laporan (disimpan sementara; dihapus saat pengaturan admin utama berubah). */
@@ -1314,7 +1337,7 @@ function lembarKelurahan(p) {
 }
 /** GET (aplikasi Terima): cari lembar pengantar dari kodenya. */
 function terimaLembarCari(p) {
-  var w = masukTerima(p.u, p.p);
+  var w = masukTerima(p.u, p.p, p.kk);
   if (!w) return gagalLogin();
   if (!adaKodeLembar(p.k)) return { ok: true, ada: false };
   var o = bacaLembarSemua()[String(p.k)];
@@ -1323,7 +1346,7 @@ function terimaLembarCari(p) {
 }
 /** GET (aplikasi Terima): konfirmasi penerimaan semua laporan pada lembar (dikurangi yang tidak dicentang petugas). */
 function terimaLembarGet(p) {
-  var w = masukTerima(p.u, p.p);
+  var w = masukTerima(p.u, p.p, p.kk);
   if (!w) return gagalLogin();
   if (!adaKodeLembar(p.k)) return { ok: false, pesan: 'Kode lembar tidak dikenal' };
   var ids = {}; String(p.ids || '').split(',').forEach(function (x) { x = x.replace(/[^A-Za-z0-9]/g, '').slice(0, 12); if (x) ids[x] = true; });
@@ -1357,8 +1380,66 @@ function terimaLembarGet(p) {
 
 // ===================== Aplikasi Terima Posyandu (scan QR laporan fisik) =====================
 /** Masuk untuk aplikasi Terima: admin kecamatan atau akun penerima. Operator kelurahan ditolak. */
-function masukTerima(u, p) {
+/* ---------- kunci perangkat petugas penerima (menggantikan kata sandi yang tersimpan di HP) ---------- */
+var TRM_PROP = 'PANTAU_TRM_KUNCI', TRM_MAKS = 3, TRM_K_SALAH = false;
+function trmDaftar() { try { var l = JSON.parse(PropertiesService.getScriptProperties().getProperty(TRM_PROP) || '[]'); return Array.isArray(l) ? l : []; } catch (x) { return []; } }
+function trmSimpan(l) { PropertiesService.getScriptProperties().setProperty(TRM_PROP, JSON.stringify(l)); }
+function trmHash(k) { return hashSandi('trm|' + k); }
+/** Cabut semua kunci perangkat seorang petugas (tautan akses baru atau petugas dihapus). */
+function trmCabut(u) { var l = trmDaftar(), b = l.filter(function (x) { return x.u !== u; }); if (b.length !== l.length) trmSimpan(b); }
+function trmJumlah(u) { return trmDaftar().filter(function (x) { return x.u === u; }).length; }
+/** Setelah tautan dipakai di sebuah HP, kata sandi di tautan dibuat tidak berlaku (tautan sekali pakai). */
+function trmBakarSandi(u) {
+  var l = daftarPenerima();
+  for (var i = 0; i < l.length; i++) {
+    if (l[i].u === u && l[i].bk) { l[i].h = hashAdmin(u, hpAcak(24, HP_ABJAD)); delete l[i].bk; simpanPenerima(l); return; }
+  }
+}
+/** Masuk dengan kunci perangkat. Hasil {u, peran, nama} atau null. */
+function terimaMasukKunci(k) {
+  k = String(k || '');
+  if (!/^[0-9a-f]{64}$/.test(k)) { Utilities.sleep(800); return null; }
+  var h = trmHash(k), l = trmDaftar();
+  for (var i = 0; i < l.length; i++) {
+    if (l[i].h === h) {
+      var pn = cariPenerima(l[i].u);
+      if (!pn) { Utilities.sleep(800); return null; }
+      if (pn.bk) { try { trmBakarSandi(pn.u); } catch (x) {} }
+      catatPakai(pn.u);
+      return { u: pn.u, peran: 'terima', nama: pn.nama || 'Operator Kecamatan' };
+    }
+  }
+  Utilities.sleep(800); return null;
+}
+/** GET aksi ttukar: tukar nama pengguna dan sandi petugas dengan kunci perangkat (dikirim sekali; server menyimpan sidiknya saja). bakar=1: tautan jadi sekali pakai. */
+function terimaTukarKunci(p) {
+  var w = masukTerima(p.u, p.p);
+  if (!w) return gagalLogin();
+  if (w.peran !== 'terima') return { ok: true, k: '' };   // admin utama tetap memakai sandi
+  var kunci = LockService.getScriptLock();
+  try { kunci.waitLock(15000); } catch (x) { return { ok: false, pesan: 'Server sedang sibuk, coba lagi' }; }
+  try {
+    var semua = trmDaftar(), saya = semua.filter(function (x) { return x.u === w.u; });
+    while (saya.length >= TRM_MAKS) { var tua = saya.shift(); semua = semua.filter(function (x) { return x.id !== tua.id; }); }
+    var k = hpAcak(64, '0123456789abcdef'), id = hpAcak(6, HP_ABJAD);
+    semua.push({ u: w.u, id: id, h: trmHash(k), buat: Date.now() });
+    trmSimpan(semua);
+    if (String(p.bakar) === '1') {
+      var l = daftarPenerima();
+      for (var i = 0; i < l.length; i++) if (l[i].u === w.u) { l[i].bk = 1; simpanPenerima(l); break; }
+    }
+    catatLog(w.u, 'HP baru tersambung ke aplikasi Terima' + (String(p.bakar) === '1' ? ' (tautan akses sekali pakai)' : ''));
+    return { ok: true, k: k, id: id, nama: w.nama || '' };
+  } finally { try { kunci.releaseLock(); } catch (x) {} }
+}
+function masukTerima(u, p, kk) {
   IZIN_TERIMA = true;
+  TRM_K_SALAH = false;
+  if (kk) {
+    var wk = terimaMasukKunci(kk);
+    if (!wk) { TRM_K_SALAH = true; KUNCI_INFO = null; GAGAL_PESAN = ''; }
+    return wk;
+  }
   var w = masuk(u, p);
   if (w && w.peran !== 'utama' && w.peran !== 'terima') return null;
   if (w && w.peran === 'terima') catatPakai(w.u);
@@ -1373,6 +1454,22 @@ function namaOperator(w) {
   return n;
 }
 function kodePeriode(thn, bln) { var m = BULAN.indexOf(String(bln)) + 1; return m ? thn + '-' + (m < 10 ? '0' : '') + m : ''; }
+/** Indeks lembar laporan: c = { kode: nomor baris }, m = { 'tahun|bulan|kelurahan|pos|jenis': versi tertinggi }. Hanya membaca kolom yang perlu, disimpan 15 menit per penanda lembar. */
+function indeksLaporan() {
+  var cache = cacheSkr(), ck = 'ix_' + bacaStampLap();
+  try { var v = cacheGetBesar(cache, ck); if (v) return JSON.parse(v); } catch (x) {}
+  var ix = { c: {}, m: {}, ada: true }, sh = lembar(), n = sh.getLastRow();
+  if (n >= 2) {
+    var a = sh.getRange(2, 3, n - 1, 5).getValues(), b = sh.getRange(2, 10, n - 1, 1).getValues(), c = sh.getRange(2, 15, n - 1, 1).getValues();
+    for (var i = 0; i < a.length; i++) {
+      var kd = String(c[i][0] || ''); if (kd) ix.c[kd] = i + 2;
+      var km = a[i].join('|'), vv = parseInt(b[i][0], 10) || 1;
+      if (!ix.m[km] || vv > ix.m[km]) ix.m[km] = vv;
+    }
+  }
+  try { cachePutBesar(cache, ck, JSON.stringify(ix), 900); } catch (x) {}
+  return ix;
+}
 /** Cari laporan berdasarkan kode QR. Hasil: null atau keterangan lengkap beserta status penerimaannya. */
 function infoLaporanKode(kode) {
   kode = String(kode || '');
@@ -1383,12 +1480,25 @@ function infoLaporanKode(kode) {
   var kb = 'ib_' + kode + '_' + bacaStampLap(), r = null, maks = 0;
   try { var bv = cache.get(kb); if (bv) { var bo = JSON.parse(bv); r = bo.r; maks = bo.maks; } } catch (x) {}
   if (!r) {
-    var sh = lembar(), n = sh.getLastRow();
-    if (n < 2) return null;
-    var rows = sh.getRange(2, 1, n - 1, HEADER.length).getValues();
-    for (var i = 0; i < rows.length; i++) { if (String(rows[i][14] || '') === kode) { r = rows[i]; break; } }
-    if (!r) return null;
-    rows.forEach(function (x) { if (x[2] == r[2] && x[3] == r[3] && x[4] == r[4] && x[5] == r[5] && x[6] == r[6]) maks = Math.max(maks, parseInt(x[9], 10) || 1); });
+    /* indeks kode (kode -> nomor baris, dan versi tertinggi tiap Posyandu) dibuat sekali per penanda lembar, jadi hanya satu baris yang dibaca */
+    var ix = indeksLaporan(), rn = ix.c[kode], sh = null, baris = null;
+    if (rn) {
+      sh = lembar();
+      try { baris = sh.getRange(rn, 1, 1, HEADER.length).getValues()[0]; } catch (x) { baris = null; }
+      if (!baris || String(baris[14] || '') !== kode) baris = null;   // baris bergeser (diubah manual): baca penuh
+    }
+    if (baris) { r = baris; maks = ix.m[[baris[2], baris[3], baris[4], baris[5], baris[6]].join('|')] || 1; }
+    else {
+      if (!rn && ix.ada) return null;
+      sh = sh || lembar();
+      var n = sh.getLastRow();
+      if (n < 2) return null;
+      var rows = sh.getRange(2, 1, n - 1, HEADER.length).getValues();
+      for (var i = 0; i < rows.length; i++) { if (String(rows[i][14] || '') === kode) { r = rows[i]; break; } }
+      if (!r) return null;
+      var rr = r;
+      rows.forEach(function (x) { if (x[2] == rr[2] && x[3] == rr[3] && x[4] == rr[4] && x[5] == rr[5] && x[6] == rr[6]) maks = Math.max(maks, parseInt(x[9], 10) || 1); });
+    }
     r = [r[0], '', r[2], r[3], r[4], r[5], r[6], '', r[8], r[9], '', '', '', '', r[14]];
     try { cache.put(kb, JSON.stringify({ r: r, maks: maks }), 900); } catch (x) {}
   }
@@ -1413,14 +1523,14 @@ function statusTerima(per, pid, sl) {
 }
 /** GET: cari laporan dari kode QR (hanya untuk aplikasi Terima). */
 function terimaCari(p) {
-  var w = masukTerima(p.u, p.p);
+  var w = masukTerima(p.u, p.p, p.kk);
   if (!w) return gagalLogin();
   var o = infoLaporanKode(p.k);
   return o ? { ok: true, ada: true, lap: o, oleh: namaOperator(w) } : { ok: true, ada: false };
 }
 /** GET: daftar Posyandu beserta status penerimaan satu bulan, dan riwayat penerimaan terbaru. */
 function terimaRekap(p) {
-  var w = masukTerima(p.u, p.p);
+  var w = masukTerima(p.u, p.p, p.kk);
   if (!w) return gagalLogin();
   var per = /^20\d\d-(0[1-9]|1[0-2])$/.test(String(p.per || '')) ? String(p.per) : '';
   var batas = bacaBatas();
@@ -1474,7 +1584,7 @@ function hitungRekap(per, batas) {
 }
 /** POST: konfirmasi penerimaan satu laporan fisik. Satu laporan hanya bisa dikonfirmasi satu kali. */
 function terimaKonfirmasi(d) {
-  var w = masukTerima(d.u, d.p);
+  var w = masukTerima(d.u, d.p, d.kk);
   if (!w) { Utilities.sleep(1200); throw new Error('Silakan masuk lagi'); }
   return simpanHasil(terimaKonfirmasiInti(d, w), 'a');
 }
@@ -1495,7 +1605,7 @@ function terimaKonfirmasiInti(d, w) {
 }
 /** POST: koreksi, batalkan penerimaan yang salah konfirmasi (alasan wajib, tercatat di catatan perubahan). */
 function terimaBatal(d) {
-  var w = masukTerima(d.u, d.p);
+  var w = masukTerima(d.u, d.p, d.kk);
   if (!w) { Utilities.sleep(1200); throw new Error('Silakan masuk lagi'); }
   return simpanHasil(terimaBatalInti(d, w), 'a');
 }
@@ -1539,13 +1649,13 @@ function terimaManualInti(d, w) {
   return { ok: true, per: per, baru: baru.length, sudah: sudah, asing: asing, hasil: hasil };
 }
 function terimaManual(d) {
-  var w = masukTerima(d.u, d.p);
+  var w = masukTerima(d.u, d.p, d.kk);
   if (!w) { Utilities.sleep(1200); throw new Error('Silakan masuk lagi'); }
   return simpanHasil(terimaManualInti(d, w), 'a');
 }
 /** GET: konfirmasi atau koreksi penerimaan dalam satu langkah (lebih cepat dari POST). Tetap memakai kunci agar tidak bentrok. */
 function terimaGet(p) {
-  var w = masukTerima(p.u, p.p);
+  var w = masukTerima(p.u, p.p, p.kk);
   if (!w) return gagalLogin();
   var kunci = LockService.getScriptLock();
   try { kunci.waitLock(20000); } catch (x) { return { ok: false, pesan: 'Server sedang sibuk, coba lagi' }; }
