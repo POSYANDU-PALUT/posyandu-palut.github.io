@@ -904,7 +904,7 @@ body.pl{--bg:#F4F3F8;--fg:#16132B;--muted:#5A5672;--line:#E4E1EE;--line2:#CFCADF
 </header>
 
 <main id="main" tabindex="-1"></main>
-<footer class="foot">Developed by <b>Max Juniar Ratowo</b> · © 2026<br><span id="ver">Versi 51</span> · Kecamatan Palu Utara</footer>
+<footer class="foot">Developed by <b>Max Juniar Ratowo</b> · © 2026<br><span id="ver">Versi 52</span> · Kecamatan Palu Utara</footer>
 
 <div class="dock"><div class="dock-in">
   <p class="why" id="make-why" role="status" hidden></p>
@@ -953,7 +953,7 @@ var LBL={sibu:"Sasaran",kibu:"Kunjungan",sbalita:"Sasaran (S)",kms:"Punya KMS (K
 var INFOSVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>';
 var DOCSVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
 var PGOPEN=null,PGOK=0,BAG=null;
-var APP_V="51";
+var APP_V="52";
 var KEY="laporan-posyandu-v3", MAXFOTO=12, uid=0;
 var main=document.getElementById("main"), btnBack=document.getElementById("btn-back"), btnNext=document.getElementById("btn-next"), btnMake=document.getElementById("btn-make");
 
@@ -1034,9 +1034,9 @@ function judul(){
   return "LAPORAN POSYANDU"+(lab?" "+lab:"");
 }
 function evaluasiAuto(){
-  var m=S.rows.map(function(r){return r.bulan}).filter(Boolean);if(!m.length)return"Evaluasi Bulan akan dilakukan kembali pada bulan berikutnya";
+  var m=S.rows.map(function(r){return r.bulan}).filter(Boolean);if(!m.length)return"Evaluasi bulanan akan dilakukan kembali pada bulan berikutnya";
   var i=BULAN.indexOf(m[m.length-1]),y=+yearOf()+(i===11?1:0);
-  return "Evaluasi Bulan akan dilakukan kembali pada bulan "+BULAN[(i+1)%12]+" "+y;
+  return "Evaluasi bulanan akan dilakukan kembali pada bulan "+BULAN[(i+1)%12]+" "+y;
 }
 function evaluasiText(){return (S.evaluasi||"").trim()||evaluasiAuto()}
 function applyKel(){var d=KEL[S.kelurahan]||{alamat:"",jabatan:"",lurah:"",nip:""};S.alamat=d.alamat;S.jabatan=d.jabatan;S.lurah=d.lurah;S.nip=d.nip}
@@ -1106,6 +1106,7 @@ function validate(i){
         FIELDS().forEach(function(f){var v=r.v[f.k];if(v==null||String(v).trim()==="")e.push({id:"f"+r.id+"_"+f.k,m:"Isi "+f.l+". Tulis 0 jika tidak ada."})});
       }});
     if(!any)e.push({id:"b"+S.rows[0].id,m:"Isi minimal satu bulan kegiatan."});
+    if(S.rows.filter(rowStarted).length>1)e.push({id:"b"+S.rows[1].id,m:"Satu laporan hanya untuk satu bulan. Hapus salah satu bulan."});
   }
   return e;
 }
@@ -1306,8 +1307,8 @@ function viewKegiatan(){
   return '<div class="eyebrow">Langkah 2 dari 5</div><h1>Kegiatan</h1>'+
   '<section class="card"><div class="f"><label class="l" for="tanggal">Tanggal kegiatan</label><input type="date" id="tanggal" data-k="tanggal" value="'+esc(S.tanggal)+'"></div>'+
   '<div class="f"><label class="l" for="tempat">Tempat kegiatan</label><input type="text" id="tempat" data-k="tempat" value="'+esc(S.tempat)+'" placeholder="'+esc(S.posyandu?"Posyandu "+S.posyandu:"")+'"><div class="hint">Kosongkan jika di '+esc(S.posyandu?"Posyandu "+S.posyandu:"posyandu sendiri")+'</div></div></section>'+
-  '<section class="card">'+(J()?'':'<p class="help">Pilih jenis laporan dulu di langkah 1.</p>')+rows+
-  '<button type="button" class="btn sm" id="add-row">+ Tambah bulan lain</button></section>';
+  '<section class="card">'+(J()?'':'<p class="help">Pilih jenis laporan dulu di langkah 1.</p>')+
+  (S.rows.length>1?'<div class="note kuning" role="status"><span><b>Satu laporan hanya untuk satu bulan.</b> Hapus salah satu bulan di bawah, kirim laporan ini, lalu buat laporan baru untuk bulan yang satunya.</span></div>':'')+rows+'</section>';
 }
 function viewFoto(){
   var cards=S.rows.map(function(r,i){
