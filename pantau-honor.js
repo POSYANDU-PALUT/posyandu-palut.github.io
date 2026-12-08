@@ -199,9 +199,17 @@ function render(ct) {
   gambar();
   tandaSibuk();
 }
+/* Kerangka abu-abu selama data honor dimuat. Baru tampak setelah 0,3 detik (lihat .skh di pantau-v2.css), jadi tidak berkedip bila datanya cepat. */
+function skb(h, w) { return '<div class="skb" style="height:' + h + 'px' + (w ? ';width:' + w : '') + '"></div>'; }
+function skBaris(n, h) { var o = ''; for (var i = 0; i < n; i++) o += skb(h); return o; }
+function skHonor() {
+  return '<div class="hn"><div class="skh" role="status" aria-label="Memuat data honor">' + skb(40, '60%') + '<div class="skt">' + skb(24) + skb(24) + skb(24) + skb(24) + '</div><div class="g2">' + skb(96) + skb(96) + '</div>' + skb(20, '40%') + skBaris(5, 52) + '</div></div>';
+}
+function skRiwayat() { return '<section class="cd"><div class="skh" role="status" aria-label="Memuat riwayat">' + skb(24, '45%') + skBaris(6, 44) + '</div></section>'; }
+function skRekap() { return '<div class="skh" role="status" aria-label="Memuat rekap"><div class="g4">' + skb(76) + skb(76) + skb(76) + skb(76) + '</div>' + skBaris(5, 48) + '</div>'; }
 function gambar() {
   var ct = H.ct; if (!ct || !document.body.contains(ct)) return;
-  if (H.muat && !H.d) { ct.innerHTML = '<div class="hn"><section class="cd"><p class="mu">Memuat data honor…</p></section></div>'; return; }
+  if (H.muat && !H.d) { ct.innerHTML = skHonor(); return; }
   if (H.err && !H.d) { ct.innerHTML = '<div class="hn"><div class="info w">' + ic('alert') + e(H.err) + '</div><div><button class="bt pri" type="button" data-hx="muatulang">Coba lagi</button></div></div>'; pasang(ct); return; }
   if (!H.d) return;
   var h = '<div class="hn">' + bar();
@@ -678,7 +686,7 @@ function muatRiwayat() {
   ambil('riwayat', { per: H.per ? H.per.id : '' }).then(function (r) { H.rw = r.riwayat || []; gambar(); }).catch(function (er) { H.rw = []; H.err2 = er.message; gambar(); });
 }
 function vRiwayat() {
-  if (!H.rw) return '<section class="cd"><p class="mu">Memuat riwayat…</p></section>';
+  if (!H.rw) return skRiwayat();
   return '<section class="cd"><div class="hd"><h2>Riwayat perubahan</h2><span class="mu sm">Honor ' + e(H.per.label) + ' dan data rekening</span><div class="sp"></div><button class="bt out sm" type="button" data-hx="xlsrw">' + ic('dl') + ' Excel</button></div>' +
     (H.rw.length ? '<ul class="rw">' + H.rw.map(function (x) {
       return '<li><small>' + e(x.w) + '<br>' + e(x.u) + '</small><div>' + e(x.a) + ((x.l || x.b) ? '<br><small>' + (x.l ? '<span class="lama">' + e(x.l) + '</span> ' : '') + (x.b ? '→ <span class="baru">' + e(x.b) + '</span>' : '') + '</small>' : '') + '</div></li>';
@@ -1964,7 +1972,7 @@ function vTahunan() {
     '<label class="rtsw"><input type="checkbox" data-rtp' + (H.rt.pot ? ' checked' : '') + '><i></i><span>Sertakan potongan di unduhan<small>Mati: PDF dan Excel hanya berisi honor</small></span></label>' +
     '<button class="bt out sm" type="button" data-hx="rtxls"' + (ada ? '' : ' disabled') + '>' + ic('dl') + ' Excel</button><button class="bt pri sm" type="button" data-hx="rtpdf"' + (ada ? '' : ' disabled') + '>' + ic('dl') + ' PDF</button></div></section>';
   if (H.rt.err && H.rt.key === k0) return h + '<div class="info w">' + ic('alert') + e(H.rt.err) + '</div>';
-  if (!ada) return h + '<section class="cd"><p class="mu">Memuat rekap…</p></section>';
+  if (!ada) return h + skRekap();
   var R = H.rt.R, U = rtUrut(R);
   if (!R.per.length) return h + '<section class="cd"><p class="mu">Tidak ada periode honor pada rentang ini.</p></section>';
   h += '<div class="kp4"><div class="kp"><span>Total honor</span><b>' + rp(R.tot.bruto) + '</b><small>' + R.fin + ' periode terkunci · ' + R.tot.bulan + ' bulan</small></div>' +
