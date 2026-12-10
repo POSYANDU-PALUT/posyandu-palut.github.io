@@ -865,12 +865,12 @@ body.pl{--bg:#F4F3F8;--fg:#16132B;--muted:#5A5672;--line:#E4E1EE;--line2:#CFCADF
 .pl .jcard.on::after{content:"";position:absolute;top:12px;right:12px;width:18px;height:18px;background:var(--acc-t);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/contain no-repeat}
 .pl .file .dz{border-color:#C9C1EA;background:var(--acc-s);color:var(--acc-t)}
 /* pratinjau surat: gambar surat mini, bukan ikon PDF */
-.pl details.pv .mini{flex:none;width:44px;height:60px;box-sizing:border-box;border:1px solid var(--line2);border-radius:4px;background:#fff;padding:6px 5px;display:flex;flex-direction:column;gap:3px}
-.pl details.pv .mini i{display:block;height:2px;background:#C9C5D8}
-.pl details.pv .mini .h{height:4px;background:var(--acc);margin-bottom:2px}
-.pl details.pv .mini .t{width:60%;align-self:center;background:#16132B}
-.pl details.pv .mini .s{width:75%}
-.pl details.pv .mini .g{height:6px;margin-top:2px;background:#E4E1EE}
+.pl .pvbtn .mini{flex:none;width:44px;height:60px;box-sizing:border-box;border:1px solid var(--line2);border-radius:4px;background:#fff;padding:6px 5px;display:flex;flex-direction:column;gap:3px}
+.pl .pvbtn .mini i{display:block;height:2px;background:#C9C5D8}
+.pl .pvbtn .mini .h{height:4px;background:var(--acc);margin-bottom:2px}
+.pl .pvbtn .mini .t{width:60%;align-self:center;background:#16132B}
+.pl .pvbtn .mini .s{width:75%}
+.pl .pvbtn .mini .g{height:6px;margin-top:2px;background:#E4E1EE}
 /* tombol Kirim yang belum bisa dipakai diberi alasan */
 .pl .dock-in{flex-wrap:wrap}
 .pl .dock .why{flex:1 0 100%;margin:0;text-align:center;font-size:13px;color:var(--muted)}
@@ -892,6 +892,26 @@ body.pl{--bg:#F4F3F8;--fg:#16132B;--muted:#5A5672;--line:#E4E1EE;--line2:#CFCADF
 @media(max-width:959px) and (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .pl .mulai-kartu .btn.mulai{background:var(--acc)}
 }
+
+/* Versi 54: pratinjau surat layar penuh (sketsa disetujui Paduka 11 Des 2026) */
+.pl .pvbtn{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:52px;padding:14px 16px;margin-bottom:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pl .pvbtn:hover{border-color:var(--acc)}
+.pl .pvbtn>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
+.pl .pvbtn b{font-size:15px;font-weight:600}.pl .pvbtn small{font-size:12px;color:var(--muted)}
+.pl .pvbtn .ar{font-size:20px;color:var(--muted)}
+#pvfull{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#D9E0DA;color:#16132B;font-family:inherit}
+#pvfull[hidden]{display:none}
+#pvfull .pvh{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#fff;border-bottom:1px solid #E4E1EE}
+#pvfull .pvh b{flex:1;text-align:center;font-size:15px;font-weight:600}
+#pvfull .pvb{min-height:44px;padding:0 14px;border:1px solid #CFCADF;border-radius:10px;background:#fff;color:#16132B;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+#pvfull .pvb:focus-visible,#pvfull .pvx:focus-visible{outline:3px solid #2A1382;outline-offset:2px}
+#pvfull .pva{flex:1;min-height:0;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#pvfull .pvsc{position:relative;margin:0 auto}
+#pvfull .pvf{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 16px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #E4E1EE}
+#pvfull .pvf small{text-align:center;font-size:13px;color:#5A5672}
+#pvfull .pvx{min-height:48px;border:0;border-radius:10px;background:#2A1382;color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #pvfull{background:#1B1A24}:root:not([data-theme="light"]) #pvfull .pvh,:root:not([data-theme="light"]) #pvfull .pvf{background:#24222F;border-color:#3A374A;color:#ECEAF5}:root:not([data-theme="light"]) #pvfull .pvb{background:#24222F;border-color:#3A374A;color:#ECEAF5}:root:not([data-theme="light"]) #pvfull .pvf small{color:#B7B3CC}:root:not([data-theme="light"]) #pvfull .pvx{background:#5B46C8}}
+body.pvlock{overflow:hidden}
 </style>
 <script src="pembaruan.js?v=2"></script>
 </head>
@@ -906,7 +926,7 @@ body.pl{--bg:#F4F3F8;--fg:#16132B;--muted:#5A5672;--line:#E4E1EE;--line2:#CFCADF
 </header>
 
 <main id="main" tabindex="-1"></main>
-<footer class="foot">Developed by <b>Max Juniar Ratowo</b> · © 2026<br><span id="ver">Versi 53</span> · Kecamatan Palu Utara</footer>
+<footer class="foot">Developed by <b>Max Juniar Ratowo</b> · © 2026<br><span id="ver">Versi 54</span> · Kecamatan Palu Utara</footer>
 
 <div class="dock"><div class="dock-in">
   <p class="why" id="make-why" role="status" hidden></p>
@@ -955,7 +975,7 @@ var LBL={sibu:"Sasaran",kibu:"Kunjungan",sbalita:"Sasaran (S)",kms:"Punya KMS (K
 var INFOSVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>';
 var DOCSVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
 var PGOPEN=null,PGOK=0,BAG=null;
-var APP_V="53";
+var APP_V="54";
 var KEY="laporan-posyandu-v3", MAXFOTO=12, uid=0;
 var main=document.getElementById("main"), btnBack=document.getElementById("btn-back"), btnNext=document.getElementById("btn-next"), btnMake=document.getElementById("btn-make");
 
@@ -1372,8 +1392,7 @@ function viewPeriksa(){
   '<div class="status" id="makest" role="status" aria-live="polite"></div>'+
   (nn?'<div class="ringkas no"><b>!</b><span>'+nn+' bagian belum lengkap<small>Ketuk “Ubah” untuk melengkapi.</small></span></div>':'<div class="ringkas"><b>✓</b><span>Semua yang wajib sudah lengkap<small>Periksa sekali lagi, lalu kirim.</small></span></div>')+
   '<section class="card sum">'+items+'</section>'+
-  '<details class="pv" id="pvd"><summary><span class="mini" aria-hidden="true"><i class="h"></i><i class="t"></i><i></i><i></i><i class="s"></i><i class="g"></i></span><span><b>Lihat pratinjau surat</b><small>Seperti hasil cetak, '+hal+' halaman</small></span><span class="ar" aria-hidden="true">›</span></summary>'+
-  '<div class="pvbox" id="pvbox"><div class="scaler" id="scaler"><div class="stage" id="stage"></div></div></div></details>'+
+  '<button type="button" class="pvbtn" id="pvopen" aria-haspopup="dialog"><span class="mini" aria-hidden="true"><i class="h"></i><i class="t"></i><i></i><i></i><i class="s"></i><i class="g"></i></span><span><b>Lihat pratinjau surat</b><small>Seperti hasil cetak, '+hal+' halaman</small></span><span class="ar" aria-hidden="true">›</span></button>'+
   '<div class="note">'+INFOSVG+'<span>Setelah dikirim, laporan tercatat secara <b>digital</b>. Berkas cetak tetap diserahkan ke kecamatan dan dicatat terpisah.</span></div>'+
   '<button type="button" class="btn primary block" id="make"'+(missing?' disabled':'')+'>Kirim laporan</button>';
 }
@@ -1651,21 +1670,46 @@ function fitLetter(root){
   var pg=root.querySelector(".pg");if(!pg)return;
   ["","t1","t2"].some(function(c){pg.classList.remove("t1","t2");if(c)pg.classList.add(c);return pg.scrollHeight<=1248});
 }
-var ro=null;
-function fit(){
-  var box=document.getElementById("pvbox"),stage=document.getElementById("stage"),sc=document.getElementById("scaler");
-  if(!box||!stage||!sc)return;
-  var w=box.clientWidth-20,s=Math.min(1,w/816);if(w<=0)return;
-  stage.style.transform="scale("+s+")";
-  sc.style.width=Math.ceil(816*s)+"px";sc.style.height=Math.ceil(stage.offsetHeight*s)+"px";
+/* Pratinjau layar penuh: dibuat saat dibuka. Surat selebar layar; tombol Perbesar menampilkan ukuran penuh (geser untuk melihat sisi). */
+var pvOpen=false,pvBesar=false,pvEl=null,pvPemicu=null;
+function pvBuat(){
+  if(pvEl)return pvEl;
+  pvEl=document.createElement("div");pvEl.id="pvfull";pvEl.hidden=true;pvEl.setAttribute("role","dialog");pvEl.setAttribute("aria-modal","true");pvEl.setAttribute("aria-label","Pratinjau surat");
+  pvEl.innerHTML='<div class="pvh"><button type="button" class="pvb" id="pvtutup1">Tutup</button><b>Pratinjau surat</b><button type="button" class="pvb" id="pvzoom" aria-pressed="false">Perbesar</button></div>'+
+    '<div class="pva" id="pva"><div class="pvsc" id="pvsc"><div class="stage" id="pvstage"></div></div></div>'+
+    '<div class="pvf"><small>Ketuk Perbesar untuk membaca tulisan lebih jelas</small><button type="button" class="pvx" id="pvtutup2">Tutup pratinjau</button></div>';
+  document.body.appendChild(pvEl);
+  document.getElementById("pvtutup1").onclick=document.getElementById("pvtutup2").onclick=pvTutup;
+  document.getElementById("pvzoom").onclick=function(){pvBesar=!pvBesar;this.setAttribute("aria-pressed",pvBesar);this.textContent=pvBesar?"Pas layar":"Perbesar";pvFit()};
+  pvEl.addEventListener("keydown",function(ev){if(ev.key==="Escape"){ev.preventDefault();pvTutup()}});
+  return pvEl;
 }
-function renderPreview(){
-  var stage=document.getElementById("stage");if(!stage)return;
-  stage.innerHTML=pagesHtml(arsipId||undefined);fitLetter(stage);fit();
-  if(ro)ro.disconnect();
-  if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(document.getElementById("pvbox"))}
+function pvFit(){
+  var a=document.getElementById("pva"),st=document.getElementById("pvstage"),sc=document.getElementById("pvsc");if(!a||!st||!sc)return;
+  var w=a.clientWidth-24;if(w<=0)return;
+  var pas=Math.min(1,w/816),s=pvBesar?(pas<1?1:1.5):pas;
+  st.style.transform="scale("+s+")";sc.style.width=Math.ceil(816*s)+"px";sc.style.height=Math.ceil(st.offsetHeight*s)+"px";
 }
-window.addEventListener("resize",fit);
+function pvIsi(){var st=document.getElementById("pvstage");if(!st)return;st.innerHTML=pagesHtml(arsipId||undefined);fitLetter(st);pvFit()}
+function pvBuka(){
+  pvPemicu=document.activeElement;pvBuat();pvBesar=false;var z=document.getElementById("pvzoom");z.setAttribute("aria-pressed","false");z.textContent="Perbesar";
+  pvEl.hidden=false;pvOpen=true;document.body.classList.add("pvlock");pvIsi();document.getElementById("pva").scrollTop=0;
+  try{history.pushState({pv:1},"")}catch(e){}
+  document.getElementById("pvtutup1").focus();
+}
+function pvTutup(){
+  if(!pvOpen)return;
+  if(history.state&&history.state.pv){history.back();return}
+  pvSelesai();
+}
+function pvSelesai(){
+  if(!pvOpen)return;pvOpen=false;pvEl.hidden=true;document.body.classList.remove("pvlock");
+  if(pvPemicu&&document.body.contains(pvPemicu))try{pvPemicu.focus()}catch(e){}
+}
+window.addEventListener("popstate",function(){if(pvOpen)pvSelesai()});
+function renderPreview(){if(pvOpen)pvIsi()}
+document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("#pvopen");if(t){ev.preventDefault();pvBuka()}});
+window.addEventListener("resize",function(){if(pvOpen)pvFit()});
 
 /* ---------- PDF ---------- */
 var ARSIP_URL="https://script.google.com/macros/s/AKfycbwnaGeg2gGim7aViuugfbN8TWg3XeTBxjE041tp6dd9PSyUpadGqOUD_d4EFsojjqgugw/exec";
