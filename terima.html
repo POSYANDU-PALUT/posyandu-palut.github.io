@@ -158,6 +158,8 @@ body.tm .who svg.ic{width:28px!important;height:28px!important;padding:5px;borde
 
 /* ---------- beranda ---------- */
 body.tm .hero{margin:18px 0 0;border-radius:26px;padding:20px 18px 16px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,rgba(252,192,0,.20),transparent 55%),linear-gradient(150deg,var(--nv8),var(--nv) 70%,var(--nv2));box-shadow:0 26px 40px -24px rgba(18,5,64,.9);position:relative;overflow:hidden}
+#perPil{font:inherit;font-weight:800;color:inherit;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:6px 10px;min-height:36px;margin-left:4px;cursor:pointer;letter-spacing:0;text-transform:none}
+#perPil option{color:#16132b;background:#fff}
 body.tm .hero .per{margin:0;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#cfc6ff}
 body.tm .hero .per b{color:#ffd95a}
 body.tm .hero .pl{margin:8px 0 0;color:#fff;font-size:14px}
@@ -432,7 +434,7 @@ body.tm .who .kel{display:inline}
     <div class="err" id="lerr" role="alert"></div>
     <button class="btn" id="lb" type="submit">Masuk</button>
     <div class="atau" style="margin:12px 0 0">Tautan akses hanya berlaku sekali di satu HP. Bila tidak bisa masuk, minta tautan baru ke admin kecamatan.</div>
-    <div data-ver class="vtap">Terima Posyandu · tampilan 20261204a</div>
+    <div data-ver class="vtap">Terima Posyandu · tampilan 20261211a</div>
     <p class="kredit">Developed by <b>Max Juniar Ratowo</b> · © 2026</p>
   </form>
 </section>
@@ -457,7 +459,7 @@ body.tm .who .kel{display:inline}
       <h2>Riwayat penerimaan</h2>
       <div class="list" id="riw"></div>
       <p class="kredit">Developed by <b>Max Juniar Ratowo</b> · © 2026</p>
-      <div data-ver class="vtap" style="margin-bottom:90px">Terima Posyandu · tampilan 20261204a</div>
+      <div data-ver class="vtap" style="margin-bottom:90px">Terima Posyandu · tampilan 20261211a</div>
     </section>
 
     <section id="vR" class="hidden">
@@ -639,7 +641,7 @@ function pitaGagal(pt,msg,coba){if(pt)pt.gagal(msg,coba);else toast(msg)}
 function ringkas(r){var t=r.list.length,s=r.list.filter(function(x){return x.terima}).length;return{t:t,s:s,b:t-s}}
 function tampilBeranda(){
   var r=REK[PER];if(!r)return;var g=ringkas(r);
-  $('perB').innerHTML='Laporan bulan <b></b>';$('perB').querySelector('b').textContent=perNama(r.per);
+  isiPerPil(r.per);
   var pr=g.t?Math.round(g.s*100/g.t):0;
   $('sB').textContent=g.b;$('bar').style.width=pr+'%';$('plab').textContent=g.s+' dari '+g.t+' sudah diterima \u00b7 '+pr+'%';
   $('lihatB').classList.toggle('hidden',!g.b);
@@ -656,6 +658,7 @@ function tampilBeranda(){
 /* ---------- rekap ---------- */
 function isiFilter(){
   var s=$('fPer'),pr=s.value||PER,ks=[],d=new Date(),dasar=PER?PER.split('-'):[d.getFullYear(),d.getMonth()+1];
+  var ini=kunciBulanIni();if(ini>(dasar[0]+'-'+('0'+dasar[1]).slice(-2)))dasar=ini.split('-');
   var y=+dasar[0],m=+dasar[1];
   for(var i=0;i<12;i++){ks.push(y+'-'+(m<10?'0':'')+m);m--;if(m<1){m=12;y--}}
   s.textContent='';ks.forEach(function(k){var o=el('option',null,perNama(k));o.value=k;s.appendChild(o)});
@@ -683,7 +686,28 @@ function tampilRekap(){
   });
 }
 ['fKel','fSt'].forEach(function(i){$(i).addEventListener('change',tampilRekap)});$('fQ').addEventListener('input',tampilRekap);
-$('fPer').addEventListener('change',function(){var k=this.value;PER=k;if(REK[k]){tampilBeranda();tampilRekap()}else{$('lst').textContent='';$('cnt').textContent='Memuat…';muatRekap(k)}});
+/* Pilih bulan laporan: dari Beranda maupun tab Rekap. Bulan yang sudah pernah dimuat langsung tampil, lalu disegarkan dari server. */
+function gantiBulan(k){
+  var lama=PER;PER=k;if($('fPer').value!==k)$('fPer').value=k;
+  if(REK[k]){tampilBeranda();tampilRekap();return}
+  $('lst').textContent='';$('cnt').textContent='Memuat…';$('sB').textContent='…';$('plab').textContent='Memuat…';
+  muatRekap(k).then(function(){if(!REK[k]&&PER===k){PER=lama;if($('fPer').value!==lama)$('fPer').value=lama;try{tampilBeranda();tampilRekap()}catch(e){}}});
+}
+$('fPer').addEventListener('change',function(){gantiBulan(this.value)});
+/* Judul Beranda: "Laporan bulan [pilihan bulan]". Pilihan dibangun sekali, lalu hanya nilainya yang diperbarui. */
+function isiPerPil(per){
+  var b=$('perB'),sel=$('perPil');
+  if(!sel){
+    b.textContent='Laporan bulan ';sel=el('select');sel.id='perPil';sel.setAttribute('aria-label','Pilih bulan laporan');b.appendChild(sel);
+    sel.addEventListener('change',function(){gantiBulan(this.value)});
+  }
+  var ini=kunciBulanIni(),y0=+ini.slice(0,4),m0=+ini.slice(5),ks=[];
+  for(var i=0;i<12;i++){ks.push(y0+'-'+(m0<10?'0':'')+m0);m0--;if(m0<1){m0=12;y0--}}
+  if(ks.indexOf(per)<0)ks.push(per);
+  var sama=sel.options.length===ks.length&&ks.every(function(k,i){return sel.options[i].value===k});
+  if(!sama){sel.textContent='';ks.forEach(function(k){var o=el('option',null,perNama(k));o.value=k;sel.appendChild(o)})}
+  sel.value=per;
+}
 function setStatus(v){$('fSt').value=v;Array.prototype.forEach.call($('segS').children,function(x){x.classList.toggle('on',x.getAttribute('data-s')===v)});tampilRekap()}
 $('segS').addEventListener('click',function(ev){var b=ev.target.closest('button');if(b)setStatus(b.getAttribute('data-s'))});
 $('lihatB').addEventListener('click',function(){$('fKel').value='';$('fQ').value='';if($('fPer').value!==PER){$('fPer').value=PER}setStatus('b');document.querySelector('.nav button[data-v=R]').click()});
@@ -1073,7 +1097,7 @@ $('lt').addEventListener('input',function(){
   try{var s=localStorage.getItem(KUNCI_LS);if(s){CRED=JSON.parse(s);if(CRED&&CRED.u&&(CRED.p||CRED.k)){$('login').classList.add('hidden');$('app').classList.remove('hidden');mulai();tukarKunci();return}CRED=null}}catch(e){CRED=null}
 })();
 </script>
-<script>if(window.PB)PB.mulai({app:'terima',v:'20261204a',tahan:function(){return CAMJALAN}});</script>
+<script>if(window.PB)PB.mulai({app:'terima',v:'20261211a',tahan:function(){return CAMJALAN}});</script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw-terima.js').then(function(){return navigator.serviceWorker.ready}).then(function(g){var l=[location.href,'terima.html','terima','pindah.js','kantor.jpg','jsQR.min.js','tes.js','logo.png','pembaruan.js','terima.webmanifest','icon-terima-192.png','icon-terima-512.png','apple-touch-icon-terima.png'];try{performance.getEntriesByType('resource').forEach(function(x){l.push(x.name)})}catch(e){}if(g.active)g.active.postMessage({simpan:l})}).catch(function(){})}catch(e){}})</script>
 </body>
 </html>
