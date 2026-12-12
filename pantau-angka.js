@@ -1,4 +1,4 @@
-/* Angka bergulir di Beranda Pantau (20261212a).
+/* Angka bergulir: Beranda Pantau, ringkasan Honor dan Rekap Tahunan, serta Beranda aplikasi Terima (20261212b).
    HP dan tablet (lebar layar sampai 1024 px): angka menghitung naik.
    Komputer (lebih dari 1024 px): tiap digit bergulir seperti odometer.
    Animasi hanya berjalan saat angka pertama kali muncul atau saat nilainya berubah;
@@ -10,7 +10,7 @@
   if (!window.MutationObserver || !window.requestAnimationFrame) return;
 
   /* Angka yang dianimasikan: kartu ringkasan kelurahan, panel admin kecamatan, panel kemajuan (gaya baru) */
-  var SEL = ['.nums .num > b', '.dk .dkn > b', '.dk .dkr > em', '.kem .kb > b', '.kem .kp', '.kem .kl > b'];
+  var SEL = ['.nums .num > b', '.dk .dkn > b', '.dk .dkr > em', '.kem .kb > b', '.kem .kp', '.kem .kl > b', '.hn .kp > b', '#sB'];
   var DUR = 800, DUR_ODO = 900, JEDA = 60;
   var mqHp = matchMedia('(max-width: 1024px)');
   var mqDiam = matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,10 +24,13 @@
   document.head.appendChild(st);
 
   function baca(el) {
-    var m = /^\s*(\d+)(%?)\s*$/.exec(el.textContent);
-    return m ? { n: +m[1], suf: m[2] } : null;
+    /* hanya angka polos, persen, atau angka + kata "kader"/"bulan"; nominal rupiah ("Rp 1.000") tidak cocok sehingga tidak dianimasikan */
+    var m = /^\s*(\d+)(%| kader| bulan)?\s*$/.exec(el.textContent);
+    return m ? { n: +m[1], suf: m[2] || '' } : null;
   }
   function kunci(el, i, j) {
+    /* ringkasan Honor: dikenali dari labelnya, supaya pindah tab tidak memutar angka dari tab lain */
+    if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('kp') && el.previousElementSibling) return 'kp:' + el.previousElementSibling.textContent;
     var t = el.closest('[data-tab]');
     return i + ':' + (t ? t.getAttribute('data-tab') : j);
   }
@@ -35,11 +38,13 @@
   /* A: menghitung naik, melambat di akhir */
   function hitung(el, dari, ke, suf) {
     var t0 = performance.now();
-    el._ang = 1;
+    el._ang = 1; el._ult = undefined;
     function f(t) {
       if (!el.isConnected) { el._ang = 0; return; }
+      /* aplikasi menulis angka baru di tengah animasi: hentikan, lalu proses angka baru itu */
+      if (el._ult !== undefined && el.textContent !== el._ult) { el._ang = 0; jadwal(); return; }
       var p = Math.min(1, (t - t0) / DUR), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(dari + (ke - dari) * e) + suf;
+      el.textContent = Math.round(dari + (ke - dari) * e) + suf; el._ult = el.textContent;
       if (p < 1) requestAnimationFrame(f); else { el._ang = 0; el._nilai = el.textContent; }
     }
     requestAnimationFrame(f);
@@ -67,8 +72,8 @@
     });
     /* setelah berhenti, kembalikan menjadi teks biasa */
     setTimeout(function () {
-      if (el.isConnected) el.textContent = s + suf;
-      el._ang = 0; el._nilai = s + suf;
+      if (el.isConnected && el.querySelector('.ang-od')) { el.textContent = s + suf; el._nilai = s + suf; el._ang = 0; }
+      else { el._ang = 0; el._nilai = undefined; jadwal(); } /* angka sudah diganti aplikasi di tengah animasi */
     }, DUR_ODO + JEDA * s.length + 50);
   }
 
@@ -85,16 +90,18 @@
         simpan[k] = v.n;
         if (lama === v.n || mqDiam.matches) continue;
         var dari = lama === undefined ? 0 : lama;
+        if (dari === v.n) continue; /* 0 ke 0, atau tidak berubah */
         if (mqHp.matches) hitung(el, dari, v.n, v.suf); else odometer(el, dari, v.n, v.suf);
       }
     }
   }
 
   var antre = false;
-  new MutationObserver(function () {
+  function jadwal() {
     if (antre) return;
     antre = true;
     requestAnimationFrame(function () { antre = false; periksa(); });
-  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  new MutationObserver(jadwal).observe(document.body, { childList: true, subtree: true, characterData: true });
   periksa();
 })();
