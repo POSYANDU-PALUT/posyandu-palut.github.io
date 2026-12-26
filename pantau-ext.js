@@ -70,6 +70,7 @@ var EXT_CSS = [
 var stl = document.createElement('style'); stl.textContent = EXT_CSS; document.head.appendChild(stl);
 
 function $(i) { return document.getElementById(i); }
+function ikE(n) { var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); s.setAttribute('class', 'ic ik'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-' + n); s.appendChild(u); return s; }
 function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 function utama() { return PERAN === 'utama'; }
 function isOp() { return !!KELSAYA && KELSAYA !== '-'; }
@@ -481,7 +482,7 @@ function kartuSetor(box, h, pr) {
         cb.addEventListener('change', function () { SETOR_PIL[p.id] = cb.checked; tampil(); }); tc.appendChild(cb); tr2.appendChild(tc);
         var tn = el('td', 'nm'); tn.appendChild(el('b', null, p.nama)); tn.appendChild(el('small', null, 'Kel. ' + p.kel + (p.ketua ? ' · Ketua ' + p.ketua : ''))); tr2.appendChild(tn);
         var tj = el('td'); tj.appendChild(el('span', 'jn ' + (p.jenis === 'Posyandu Balita' ? 'b' : 'l'), p.jenis.replace('Posyandu ', ''))); tr2.appendChild(tj);
-        tr2.appendChild(el('td', r.d ? 'dg ok' : 'dg no', r.d ? '✓ ' + tglPendek(r.d) : 'Belum dikirim'));
+        var tdk = el('td', r.d ? 'dg ok' : 'dg no', r.d ? null : 'Belum dikirim'); if (r.d) { tdk.appendChild(ikE('check')); tdk.appendChild(document.createTextNode(' ' + tglPendek(r.d))); } tr2.appendChild(tdk);
         var tf = el('td'); 
         if (tg) { var di = document.createElement('input'); di.type = 'date'; di.value = tg; di.max = hariIni(); di.className = 'nb-dt'; di.setAttribute('aria-label', 'Tanggal diterima ' + p.nama); di.addEventListener('change', function () { if (di.value) simpanSetor(pr, [p.id], di.value); }); tf.appendChild(di);
           var bx = el('button', 'nb-x', '×'); bx.type = 'button'; bx.title = 'Batalkan tanda terima'; bx.setAttribute('aria-label', 'Batalkan tanda terima ' + p.nama); bx.addEventListener('click', function () { simpanSetor(pr, [p.id], ''); }); tf.appendChild(bx); }
@@ -1272,14 +1273,14 @@ function pasangUbah() {
   rh.appendChild(btn('Tutup', 'sm plain', function () { UBAH_BUKA = false; UBAH_MODE = ''; IMPOR = null; pasangUbah(); })); c.appendChild(rh);
   var dua = el('div', 'ubah2');
   function pil(cls, ikon, judul, ket, poin, aksi) {
-    var k = el('div', 'pil ' + cls); k.appendChild(el('div', 'pic', ikon)); k.appendChild(el('h5', null, judul)); k.appendChild(el('p', null, ket));
+    var k = el('div', 'pil ' + cls); var pc = el('div', 'pic'); pc.appendChild(ikE(ikon)); k.appendChild(pc); k.appendChild(el('h5', null, judul)); k.appendChild(el('p', null, ket));
     var ul = el('ul'); poin.forEach(function (x) { ul.appendChild(el('li', null, x)); }); k.appendChild(ul);
     aksi.forEach(function (a) { k.appendChild(a); k.appendChild(document.createTextNode(' ')); }); return k;
   }
-  dua.appendChild(pil('a', '✎', 'Satu per satu', 'Untuk perubahan sedikit, misalnya satu kader pindah atau ada Posyandu baru.',
+  dua.appendChild(pil('a', 'edit', 'Satu per satu', 'Untuk perubahan sedikit, misalnya satu kader pindah atau ada Posyandu baru.',
     ['Tambah Posyandu baru', 'Atau ketuk nama Posyandu di daftar untuk mengubah kader, nomor HP, dan status'],
     POS.length ? [btn('Tambah Posyandu', '', function () { formPos(null); })] : [el('small', 'lt', 'Simpan daftar dari SK dulu agar bisa diubah.')]));
-  dua.appendChild(pil('b', '📊', 'Sekaligus dari Excel', 'Untuk SK baru: banyak nama kader berganti dalam sekali kerja.',
+  dua.appendChild(pil('b', 'sheet', 'Sekaligus dari Excel', 'Untuk SK baru: banyak nama kader berganti dalam sekali kerja.',
     ['Unduh templat berisi data sekarang', 'Ubah di Excel, unggah, periksa, lalu setujui dengan sandi'],
     POS.length ? [btn('Mulai dari Excel', '', function () { UBAH_MODE = 'excel'; IMPOR = null; pasangUbah(); })] : [el('small', 'lt', 'Simpan daftar dari SK dulu.')]));
   c.appendChild(dua); box.appendChild(c);

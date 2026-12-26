@@ -6,6 +6,8 @@
   if (window.ARSIP) return;
   var DBN = 'pantau-arsip', TB = 'berkas', TP = 'pengaturan';
   var BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var IKS = { check: '<path d="M20 6 9 17l-5-5"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>' };
+  function ik(n) { return '<svg class="i ik" viewBox="0 0 24 24" aria-hidden="true">' + IKS[n] + '</svg>'; }
   function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mb(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(1).replace('.', ',') + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
   function tgl(t) { var d = new Date(t); return d.getDate() + ' ' + BLN[d.getMonth()] + ' ' + d.getFullYear(); }
@@ -121,10 +123,10 @@
         '<div class="arbar">' + fl + (dukungFolder && daftar.length ? '<button class="bt out sm" type="button" data-ar="flash">Salin semua ke flashdisk</button>' : '') + '</div>' +
         (daftar.length ? '<div class="arl">' + daftar.map(function (x) {
           return '<div class="ari" data-id="' + e(x.id) + '"><div class="arn"><b>' + e(x.label || x.nama) + '</b><small>Dibuat ' + tgl(x.dibuat) + ' · ' + mb(x.ukuran) + '</small>' +
-            '<span class="art">' + (x.folder ? '<span class="pl g">Folder ✓</span>' : '<span class="pl a">Belum ke folder</span>') + (x.flash ? '<span class="pl g">Flashdisk ✓</span>' : '') + '</span></div>' +
+            '<span class="art">' + (x.folder ? '<span class="pl g">Folder ' + ik('check') + '</span>' : '<span class="pl a">Belum ke folder</span>') + (x.flash ? '<span class="pl g">Flashdisk ' + ik('check') + '</span>' : '') + '</span></div>' +
             '<div class="ara"><button class="bt out sm" type="button" data-ar="buka">Buka</button><button class="bt out sm" type="button" data-ar="unduh">Unduh</button>' +
             (!x.folder && h ? '<button class="bt out sm" type="button" data-ar="kefolder">Salin ke folder</button>' : '') +
-            '<button class="bt out sm" type="button" data-ar="hapus" aria-label="Hapus (butuh kata sandi)">🔒 Hapus</button></div></div>';
+            '<button class="bt out sm" type="button" data-ar="hapus" aria-label="Hapus (butuh kata sandi)">' + ik('lock') + 'Hapus</button></div></div>';
         }).join('') + '</div>' : '<p class="aro">Belum ada arsip. Arsip muncul di sini setelah Anda memakai “Gabung PDF untuk SIPD” dengan pilihan Arsip Pantau.</p>') +
         '<p class="mu sm arst">Terpakai di Pantau: <b>' + mb(total) + '</b>' + (rg.kuota ? ' · sisa ruang Chrome sekitar ' + mb(Math.max(0, rg.kuota - rg.pakai)) : '') + (rg.tetap ? ' · dilindungi dari pembersihan otomatis' : '') + '</p>' +
         (warn ? '<div class="warnb">Ruang penyimpanan hampir habis. Salin arsip lama ke folder atau flashdisk, lalu hapus dari Pantau.</div>' : '') +

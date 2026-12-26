@@ -657,3 +657,8 @@ html:not([data-gaya=klasik]) #v2 .kgl{display:none}
 html[data-theme=dark] #v2 .dkk a.tl{color:#ff9a8a}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) #v2 .dkk a.tl{color:#ff9a8a}}
 @media (max-width:760px){#v2 .dk{grid-template-columns:1fr;gap:14px;padding:16px}#v2 .dk .dkn b{font-size:44px}#v2 .dk .dkn span{font-size:18px}#v2 .dkr{min-height:48px}}
+/* Ikon kecil di dalam teks (pengganti emoji dan huruf centang) */
+#v2 .i.ik,.ic.ik{width:1em;height:1em;vertical-align:-.16em;margin-right:.22em}
+#v2 .bt .i.ik{width:1em}
+#v2 .hbd .i.ik{width:12px;height:12px;margin:0;stroke-width:3;vertical-align:-2px}
+.pil .pic .ic.ik{width:1em;height:1em;margin:0;vertical-align:baseline}

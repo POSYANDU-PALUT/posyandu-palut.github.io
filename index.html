@@ -299,7 +299,7 @@ footer.dsk{display:none}
 <link rel="stylesheet" href="pantau-tema.css?v=20261105ze">
 <link rel="stylesheet" href="pantau-modern.css?v=20261107f">
 <link rel="stylesheet" href="pantau-baru.css?v=20261108d">
-<link rel="stylesheet" href="pantau-v2.css?v=20261208a">
+<link rel="stylesheet" href="pantau-v2.css?v=20261226a">
 <link rel="stylesheet" href="pantau-gaya.css?v=20261124a">
 <style id="loginKaca">
 /* ---------- Gaya kaca: halaman masuk ---------- */
@@ -336,6 +336,8 @@ html .login .lfoot{color:var(--fg,#241b00);opacity:.8}
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9M16 16l-4-4-4 4"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v7h6M8 13h8M8 17h8"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l3 3"/></symbol>
+<symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
@@ -368,7 +370,7 @@ html .login .lfoot{color:var(--fg,#241b00);opacity:.8}
     <p class="lupa">Lupa kata sandi? Hubungi pengelola aplikasi.</p>
     <p class="lupa">Kader posyandu? <a href="laporan" style="display:inline-block;padding:12px 4px;font-weight:700;color:inherit;text-decoration:underline">Buka aplikasi laporan</a></p>
   </form>
-  <div class="lfoot">Developed by <b>Max Juniar Ratowo</b> · © 2026<br><small id="ver">tampilan 20261212c</small></div>
+  <div class="lfoot">Developed by <b>Max Juniar Ratowo</b> · © 2026<br><small id="ver">tampilan 20261226a</small></div>
 </section>
 
 <div id="app" class="hidden" data-view="b">
@@ -585,8 +587,8 @@ function praHonor(){try{
 }catch(x){}}
 </script>
 <script src="pantau-gaya.js?v=20261124a" defer></script>
-<script src="pantau-ext.js?v=20261124a" defer></script>
-<script src="pantau-v2.js?v=20261208a" defer></script>
+<script src="pantau-ext.js?v=20261226a" defer></script>
+<script src="pantau-v2.js?v=20261226a" defer></script>
 <script src="pantau-angka.js?v=20261212c" defer></script>
 <script>
 var ARSIP_URL='https://script.google.com/macros/s/AKfycbwnaGeg2gGim7aViuugfbN8TWg3XeTBxjE041tp6dd9PSyUpadGqOUD_d4EFsojjqgugw/exec';
@@ -1097,7 +1099,7 @@ function cek(){if(window.matchMedia('(min-width:900px)').matches){if(k){t.classL
 var y=window.pageYOffset||document.documentElement.scrollTop||0;
 if(!k&&y>90){t.classList.add('kecil');k=true}else if(k&&y<12){t.classList.remove('kecil');k=false}}
 window.addEventListener('scroll',cek,{passive:true});window.addEventListener('resize',cek)})();</script>
-<script>if(window.PB)PB.mulai({app:'pantau',v:'20261212c'});</script>
+<script>if(window.PB)PB.mulai({app:'pantau',v:'20261226a'});</script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw-terima.js').then(function(){return navigator.serviceWorker.ready}).then(function(g){var l=[location.href,'pantau.webmanifest','icon-pantau-192.png','apple-touch-icon-pantau.png'];try{performance.getEntriesByType('resource').forEach(function(x){l.push(x.name)})}catch(e){}if(g.active)g.active.postMessage({simpan:l})}).catch(function(){})}catch(e){}})</script>
 </body>
 </html>

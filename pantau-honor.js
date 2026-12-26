@@ -15,10 +15,11 @@ var IK = {
   cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>', edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', sync: '<path d="M21 12a9 9 0 0 1-15.5 6.3M3 12A9 9 0 0 1 18.5 5.7M19 2v4h-4M5 22v-4h4"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
   phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'
 };
-function ic(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (IK[n] || '') + '</svg>'; }
+function ic(n, c) { return '<svg class="i' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (IK[n] || '') + '</svg>'; }
 function e(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function rp(n) { return 'Rp' + (Math.round(+n || 0)).toLocaleString('id-ID'); }
 function ang(n) { return (Math.round(+n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -238,7 +239,7 @@ function bar() {
 function tabs() {
   var ter = adaTer(), blm = ter ? terList().filter(function (p) { return !p.fw; }).length : 0;
   return '<nav class="htabs" aria-label="Bagian honor">' + (H.per ? '<span class="hpl">' + e(H.per.label) + '</span>' : '') + TABS.filter(function (t) { return t[0] !== 'sp' || ter; }).map(function (t) {
-    var lk = !terbuka(t[0]), bd = t[0] === 'sp' && !lk ? (blm ? '<span class="hbd" title="Belum diteruskan">' + blm + '</span>' : '<span class="hbd ok" title="Semua sudah diteruskan">✓</span>') : '';
+    var lk = !terbuka(t[0]), bd = t[0] === 'sp' && !lk ? (blm ? '<span class="hbd" title="Belum diteruskan">' + blm + '</span>' : '<span class="hbd ok" title="Semua sudah diteruskan">' + ic('check', 'ik') + '</span>') : '';
     return '<button type="button" data-ht="' + t[0] + '" class="' + (H.tab === t[0] ? 'on' : '') + '">' + t[1] + bd + (lk ? ic('lock') : '') + '</button>';
   }).join('') + '</nav>';
 }
@@ -357,14 +358,14 @@ function vRekap() {
   h += '<div class="info">' + ic('check') + 'Dihitung otomatis dari daftar bayar yang ditandatangani ' + (s.ttd ? tglId(new Date(s.ttd)) : '') + '. Angka tidak bisa diketik manual; ubah di Daftar Bayar bila perlu.</div>';
   h += '<div class="kp3"><div class="kp"><span>Kader penerima</span><b>' + t.n + '</b><small>Balita ' + t.j.Balita.n + ' · Lansia ' + t.j.Lansia.n + ' · Poskesdes ' + t.j.Poskesdes.n + '</small></div>' +
     '<div class="kp"><span>Jumlah bulan</span><b>' + H.per.n + ' bulan</b><small>' + e(H.per.label) + '</small></div>' +
-    '<div class="kp"><span>Total honor</span><b>' + rp(t.bruto) + '</b><small>sama dengan total daftar bayar ✓</small></div></div>';
+    '<div class="kp"><span>Total honor</span><b>' + rp(t.bruto) + '</b><small>sama dengan total daftar bayar ' + ic('check', 'ik') + '</small></div></div>';
   h += '<section class="cd tblc rkw"><div class="hd"><h2>Rekap per jenis</h2><div class="sp"></div><button class="bt out sm" type="button" data-hx="pdfrk">' + ic('eye') + ' Unduh PDF</button><button class="bt out sm" type="button" data-hx="xlsrk">' + ic('dl') + ' Excel</button></div><div class="tw"><table class="tbl"><thead><tr><th style="width:44px">No</th><th>Posyandu &amp; Poskesdes</th><th class="n" style="width:90px">Kader</th><th class="n" style="width:70px">Bulan</th><th class="n" style="width:140px">Per bulan</th><th class="n" style="width:160px">Diterima</th></tr></thead><tbody>' +
     grupRekap().map(function (g, i) { return '<tr><td>' + (i + 1) + '</td><td>' + e(JN_PANJANG[g.j]) + '</td><td class="n">' + g.n + '</td><td class="n">' + g.bulan + '</td><td class="n">' + rp(g.nom) + '</td><td class="n">' + rp(g.jml) + '</td></tr>'; }).join('') +
     '<tr class="hjml"><td></td><td>Jumlah</td><td class="n">' + t.n + '</td><td></td><td></td><td class="n">' + rp(t.bruto) + '</td></tr></tbody></table></div></section>';
   h += '<section class="cd tblc rkw"><div class="hd"><div><h2>Rincian per kelurahan</h2><p class="mu sm">Untuk pemeriksaan Anda; ikut di Excel sebagai lembar kedua.</p></div></div><div class="tw"><table class="tbl"><thead><tr><th>Kelurahan</th><th class="n" style="width:90px">Balita</th><th class="n" style="width:70px">Lansia</th><th class="n" style="width:90px">Poskesdes</th><th class="n" style="width:90px">Penerima</th><th class="n" style="width:160px">Total honor</th></tr></thead><tbody>' +
     Object.keys(pk).map(function (k) { var x = pk[k]; return '<tr><td>' + e(k) + '</td><td class="n">' + x.Balita + '</td><td class="n">' + x.Lansia + '</td><td class="n">' + x.Poskesdes + '</td><td class="n">' + x.n + '</td><td class="n">' + rp(x.jml) + '</td></tr>'; }).join('') +
     '<tr class="hjml"><td>Jumlah</td><td class="n">' + t.j.Balita.n + '</td><td class="n">' + t.j.Lansia.n + '</td><td class="n">' + t.j.Poskesdes.n + '</td><td class="n">' + t.n + '</td><td class="n">' + rp(t.bruto) + '</td></tr></tbody></table></div></section>';
-  if (!kunci()) h += '<div class="acts"><span class="mu sm" style="flex:1">Pemeriksaan otomatis: total rekap = total daftar bayar (' + rp(t.bruto) + ') ✓</span>' + (s.rekap ? '<span class="pl g">Rekap selesai ' + tglId(new Date(s.rekap)) + '</span>' : '<button class="bt pri" type="button" data-hx="rekapok">' + ic('check') + ' Tandai rekap selesai</button>') + '</div>';
+  if (!kunci()) h += '<div class="acts"><span class="mu sm" style="flex:1">Pemeriksaan otomatis: total rekap = total daftar bayar (' + rp(t.bruto) + ') ' + ic('check', 'ik') + '</span>' + (s.rekap ? '<span class="pl g">Rekap selesai ' + tglId(new Date(s.rekap)) + '</span>' : '<button class="bt pri" type="button" data-hx="rekapok">' + ic('check') + ' Tandai rekap selesai</button>') + '</div>';
   return h;
 }
 
@@ -433,16 +434,16 @@ function vBerkas() {
   setTimeout(skHangatkan, 600);
   var s = st(), t = total(), sk = H.d.sk || {}, c = H.per.cek || {}, h = '';
   var adaJ = JENIS.filter(function (j) { return t.j[j].n; });
-  var skTeks = adaJ.map(function (j) { return (sk[j] ? '✓ ' : '✗ ') + 'SK ' + JN_PANJANG[j]; }).join(' · ');
+  var skTeks = adaJ.map(function (j) { return (sk[j] ? ic('check', 'ik') : ic('x', 'ik')) + 'SK ' + JN_PANJANG[j]; }).join(' · ');
   var item = function (no, judul, ket, kc, aksi) {
     return '<div class="bk"><span class="no">' + no + '</span><div class="tx"><b>' + judul + '</b><small>' + ket + '</small></div>' + aksi + (s.berkas || kunci() ? '' : '<label class="ck"><input type="checkbox" data-hcek="' + kc + '"' + (c[kc] ? ' checked' : '') + '>Sudah</label>') + '</div>';
   };
   h += '<section class="cd"><div class="hd"><h2>Urutan berkas pengajuan</h2><div class="sp"></div>' + (s.berkas ? '<span class="pl g">Lengkap ' + tglId(new Date(s.berkas)) + '</span>' : '<span class="pl a">Centang setiap berkas yang sudah siap</span>') + '</div>' +
     item(1, 'Kwitansi', 'Dibuat ' + (s.kw ? tglId(new Date(s.kw)) : '') + ' · ' + rp(t.bruto), 'kwitansi', '<button class="bt out sm" type="button" data-hx="pdfkw">PDF</button>') +
-    item(2, 'Rekapitulasi honor', 'Total ' + rp(t.bruto) + ' · sama dengan kwitansi ✓', 'rekap', '<button class="bt out sm" type="button" data-hx="pdfrk">PDF</button>') +
+    item(2, 'Rekapitulasi honor', 'Total ' + rp(t.bruto) + ' · sama dengan kwitansi ' + ic('check', 'ik'), 'rekap', '<button class="bt out sm" type="button" data-hx="pdfrk">PDF</button>') +
     item(3, 'Daftar bayar yang sudah ditandatangani', 'Kertas asli bertanda tangan ' + t.n + ' kader (tidak perlu scan). Tanda tangan dikonfirmasi ' + (s.ttd ? tglId(new Date(s.ttd)) : '') + '.', 'daftar', '') +
     item(4, 'SK sebagai dasar acuan', skTeks + '. Isi SK tidak diubah.', 'sk', adaJ.filter(function (j) { return !sk[j]; }).map(function (j) { return '<label class="bt out sm">Unggah SK ' + j + '<input type="file" accept="application/pdf" data-hsk="' + j + '" hidden></label>'; }).join(''));
-  h += '<div class="acts" style="margin-top:14px"><span class="mu sm" style="flex:1">Berkas gabungan berisi Kwitansi → Rekap → halaman penanda “sisipkan Daftar Bayar bertanda tangan di sini” → SK.</span><button class="bt out sm" type="button" data-hx="pdfberkas">' + ic('dl') + ' Unduh berkas gabungan (PDF)</button><button class="bt ' + (s.berkas ? 'pri' : 'out') + ' sm" type="button" data-hx="gabung">Gabung PDF untuk SIPD</button><button class="bt out sm" type="button" data-hx="arsip">🗂 Arsip SIPD · <span data-arsipn>…</span></button>' +
+  h += '<div class="acts" style="margin-top:14px"><span class="mu sm" style="flex:1">Berkas gabungan berisi Kwitansi → Rekap → halaman penanda “sisipkan Daftar Bayar bertanda tangan di sini” → SK.</span><button class="bt out sm" type="button" data-hx="pdfberkas">' + ic('dl') + ' Unduh berkas gabungan (PDF)</button><button class="bt ' + (s.berkas ? 'pri' : 'out') + ' sm" type="button" data-hx="gabung">Gabung PDF untuk SIPD</button><button class="bt out sm" type="button" data-hx="arsip">' + ic('folder', 'ik') + 'Arsip SIPD · <span data-arsipn>…</span></button>' +
     (!s.berkas && !kunci() ? '<button class="bt pri sm" type="button" data-hx="berkasok">' + ic('check') + ' Tandai berkas lengkap</button>' : '') + '</div></section>';
   h += '<div class="g2"><section class="cd"><div class="hd"><h2>Setor ke DPPKAD</h2></div>' + (s.setor ? '<p><span class="pl g">Disetor ' + e(s.setorTgl || tglId(new Date(s.setor))) + '</span></p>' : '<p class="mu sm">Tandai setelah berkas Anda bawa dan setor ke DPPKAD.</p>' + (s.berkas && !kunci() ? '<button class="bt pri sm" type="button" data-hx="setor">Tandai sudah disetor…</button>' : '')) + '</section>' +
     '<section class="cd"><div class="hd"><h2>Dana masuk rekening kantor</h2></div>' + (s.dana ? '<p><span class="pl g">' + rp(s.danaJml) + ' · ' + e(s.danaTgl || tglId(new Date(s.dana))) + '</span></p>' + (s.danaJml !== t.bruto ? '<div class="info w">' + ic('alert') + 'Berbeda dari pengajuan ' + rp(t.bruto) + '.</div>' : '') : '<p class="mu sm">Setelah pengajuan disetujui dan dana masuk, catat jumlah dan tanggalnya.</p>' + (s.setor && !kunci() ? '<button class="bt pri sm" type="button" data-hx="dana">Catat dana masuk…</button>' : '')) + '</section></div>';
@@ -641,7 +642,7 @@ function mHP() {
 /* ---------- Daftar Transfer ---------- */
 function vTransfer() {
   var t = total(), s = st(), kr = kurangRek(), h = '';
-  h += '<div class="kp4"><div class="kp"><span>Honor bruto</span><b>' + rp(t.bruto) + '</b></div><div class="kp"><span>Ditransfer ke kader</span><b>' + rp(t.bruto - t.pot) + '</b></div><div class="kp"><span>Potongan diteruskan</span><b>' + rp(t.pot) + '</b></div><div class="kp"><span>Total dana</span><b>' + rp(t.bruto) + '</b><small>' + (s.danaJml === t.bruto ? '= dana masuk ✓' : 'dana masuk ' + rp(s.danaJml)) + '</small></div></div>';
+  h += '<div class="kp4"><div class="kp"><span>Honor bruto</span><b>' + rp(t.bruto) + '</b></div><div class="kp"><span>Ditransfer ke kader</span><b>' + rp(t.bruto - t.pot) + '</b></div><div class="kp"><span>Potongan diteruskan</span><b>' + rp(t.pot) + '</b></div><div class="kp"><span>Total dana</span><b>' + rp(t.bruto) + '</b><small>' + (s.danaJml === t.bruto ? '= dana masuk ' + ic('check', 'ik') : 'dana masuk ' + rp(s.danaJml)) + '</small></div></div>';
   if (kr.length) h += '<div class="info w">' + ic('alert') + kr.length + ' kader belum punya nomor rekening; di daftar ditandai “rekening belum ada” supaya bendahara tahu.</div>';
   var beda = st().ttd ? bayar().filter(function (r) { var a = r.rek || {}, b = db()[r.k] || {}; return (a.no || '') !== (b.no || ''); }).length : 0;
   if (beda && !s.serah && !kunci()) h += '<div class="info">' + ic('sync') + '<span style="flex:1">' + beda + ' rekening berubah sejak daftar bayar ditandatangani. Daftar transfer memakai rekening saat tanda tangan.</span><button class="bt out sm" type="button" data-hx="ambilrek">Pakai rekening terbaru</button></div>';
@@ -1033,8 +1034,8 @@ function mRek(k) {
     });
   function cek() {
     var no = nilai(w, '#mrNo').replace(/[\s.\-]/g, ''), nik = nilai(w, '#mrNik').replace(/\s/g, ''), m = [];
-    m.push(no ? (/^\d{6,20}$/.test(no) ? '<div style="color:var(--g)">✓ Nomor rekening ' + no.length + ' angka</div>' : '<div style="color:var(--r)">Nomor rekening harus 6–20 angka</div>') : '<div class="mu">Nomor rekening belum diisi</div>');
-    m.push(nik ? (/^\d{16}$/.test(nik) ? '<div style="color:var(--g)">✓ NIK 16 angka</div>' : '<div style="color:var(--r)">NIK harus 16 angka (sekarang ' + nik.length + ')</div>') : '<div class="mu">NIK belum diisi</div>');
+    m.push(no ? (/^\d{6,20}$/.test(no) ? '<div style="color:var(--g)">' + ic('check', 'ik') + 'Nomor rekening ' + no.length + ' angka</div>' : '<div style="color:var(--r)">Nomor rekening harus 6–20 angka</div>') : '<div class="mu">Nomor rekening belum diisi</div>');
+    m.push(nik ? (/^\d{16}$/.test(nik) ? '<div style="color:var(--g)">' + ic('check', 'ik') + 'NIK 16 angka</div>' : '<div style="color:var(--r)">NIK harus 16 angka (sekarang ' + nik.length + ')</div>') : '<div class="mu">NIK belum diisi</div>');
     var dup = no && Object.keys(db()).filter(function (kk) { return kk !== k && db()[kk].no === no; })[0];
     if (dup) m.push('<div style="color:var(--a)">Nomor ini juga dipakai ' + e(db()[dup].nama || 'kader lain') + '</div>');
     w.querySelector('[data-cr]').innerHTML = m.join('');
@@ -1750,7 +1751,7 @@ async function mGabung() {
     '<div class="gbs"><div class="gbh"><span class="gbn">2</span><b>Laporan Posyandu</b></div><p class="mu sm">Satu berkas gabungan Balita, Lansia, dan Poskesdes. Dipasang sesudah berkas pengajuan.</p><div data-gl="B"></div>' +
     '<label class="bt out sm gbadd">+ Tambah berkas<input type="file" multiple hidden accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-gf="B"></label></div>' +
     '<div class="gbs"><div class="gbh"><span class="gbn">3</span><b>Simpan hasilnya ke</b></div>' +
-    '<label class="svo"><input type="checkbox" data-sv="arsip" checked><span><b>Arsip Pantau</b> 🔒<small>Tersimpan di Chrome komputer ini, bisa dipanggil lagi. Menghapusnya butuh kata sandi admin.</small></span></label>' +
+    '<label class="svo"><input type="checkbox" data-sv="arsip" checked><span><b>Arsip Pantau</b> ' + ic('lock', 'ik') + '<small>Tersimpan di Chrome komputer ini, bisa dipanggil lagi. Menghapusnya butuh kata sandi admin.</small></span></label>' +
     '<label class="svo" data-svf hidden><input type="checkbox" data-sv="folder"><span><b>Salin ke folder</b><small data-svfn>Belum ada folder dipilih</small></span><button class="bt out sm" type="button" data-sv="pilih">Pilih folder</button></label>' +
     '<label class="svo"><input type="checkbox" data-sv="unduh"><span><b>Unduh juga</b><small>Simpan lewat unduhan Chrome seperti biasa.</small></span></label></div>' +
     '<div class="gbt" data-gt></div>', 'Gabung dan simpan', async function () {
@@ -1838,7 +1839,7 @@ async function mGabung() {
       w.querySelector('[data-gl=' + g + ']').innerHTML = G[g].map(function (x, i) {
         return '<div class="gbf' + (x.err ? ' bad' : '') + '"><span class="gnm" title="' + e(x.nama) + '">' + e(x.nama) + '</span><span class="gmt">' + (x.err ? e(x.err) : x.hal + ' hal · ' + mbSize(x.ukuran)) + '</span>' +
           (G[g].length > 1 ? '<button class="gib" type="button" data-gb="atas" data-g="' + g + '" data-i="' + i + '" aria-label="Naikkan"' + (i ? '' : ' disabled') + '>↑</button><button class="gib" type="button" data-gb="bawah" data-g="' + g + '" data-i="' + i + '" aria-label="Turunkan"' + (i < G[g].length - 1 ? '' : ' disabled') + '>↓</button>' : '') +
-          '<button class="gib" type="button" data-gb="hapus" data-g="' + g + '" data-i="' + i + '" aria-label="Hapus">✕</button></div>';
+          '<button class="gib" type="button" data-gb="hapus" data-g="' + g + '" data-i="' + i + '" aria-label="Hapus">' + ic('x') + '</button></div>';
       }).join('');
     });
     var semua = G.A.concat(G.B), ok = semua.filter(function (x) { return !x.err; }), hal = ok.reduce(function (a, x) { return a + x.hal; }, 0), byt = ok.reduce(function (a, x) { return a + x.ukuran; }, 0);
