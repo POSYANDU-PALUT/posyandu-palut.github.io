@@ -795,7 +795,7 @@ function mDana() {
     if (j !== t.bruto && !(await tanya('Jumlah ' + rp(j) + ' berbeda dari pengajuan ' + rp(t.bruto) + '. Tetap simpan?'))) return false;
     return kirim({ op: 'langkah', l: 'dana', jumlah: j, tgl: nilai(w, '#mdTgl') }, 'Dana masuk dicatat.').then(function () { H.tab = 'pt'; gambar(); });
   });
-  function cek() { var j = angkaDari(nilai(w, '#mdJml')); w.querySelector('[data-cd]').innerHTML = '<div><span>Pengajuan</span><b>' + rp(t.bruto) + '</b></div><div><span>Masuk</span><b style="color:' + (j === t.bruto ? 'var(--g)' : 'var(--r)') + '">' + rp(j) + (j === t.bruto ? ' ✓' : ' (berbeda)') + '</b></div>'; }
+  function cek() { var j = angkaDari(nilai(w, '#mdJml')); w.querySelector('[data-cd]').innerHTML = '<div><span>Pengajuan</span><b>' + rp(t.bruto) + '</b></div><div><span>Masuk</span><b style="color:' + (j === t.bruto ? 'var(--g)' : 'var(--r)') + '">' + rp(j) + (j === t.bruto ? ' ' + ic('check', 'ik') : ' (berbeda)') + '</b></div>'; }
   w.addEventListener('input', cek); cek();
 }
 var PESAN_GS = 'Code.gs di server belum diperbarui. Tempel Code.gs terbaru di Apps Script, Deploy versi baru, lalu muat ulang halaman ini.';
